@@ -12,6 +12,7 @@
 - 2026-11-17 — sfx — rebuilt the library as close-up ASMR cardboard foley + clean modern accents (pop, success chime); one sound per visible action (4 plate taps, 2 rips, 2 folds, slices per stack beat).
 - 2026-11-17 — mix — transient-heavy foley loses ~0.8 LU in the limiter → mix.ts now iterates makeup gain until −14 LUFS (±0.3).
 - 2026-11-17 — elevenlabs — concurrency limit is now **3** (was 4): run at most 2–3 requests at once.
+- 2026-11-17 — user — approved `mix-liam.mp3` ("use this voice") and: "you want to choose appropriate voices instead of asking from me" → Claude picks the voice from the content type and goes straight to the next milestone; offer alternates only if the user rejects the pick.
 
 ## Retro
 - (fill when approved)

@@ -32,5 +32,5 @@
 - Kept above the counter action (top third during B3–B8).
 
 ## Milestones
-1. ✅ Script + voice take + audio mix (this step) → **user approval**
+1. ✅ Script + voice take + audio mix — approved 2026-11-17 (Liam)
 2. Blocking preview (camera + box rig, half-res)  3. Look/animation polish  4. Final render + .srt

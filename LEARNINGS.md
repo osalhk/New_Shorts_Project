@@ -11,10 +11,11 @@ Update by merging/editing, not appending duplicates. Per-short detail lives in `
 5. **Loop the ending** into the opening beat, but give the last line a complete sentence + short music outro — a cut-off "which is exactly why—" felt unfinished. (01)
 
 ## Audio
-6. **Tone is curious / serious.** Plucks, bonks, marimba, laughs, "ooh" walla were rejected as "funny". D-minor investigation underscore + cinematic hits approved; ElevenLabs v3 tags `[curious] [intrigued] [whispers] [softly]` set voice tone. (01)
+6. **Tone matches the content type.** Mystery/trick (01): curious/serious — plucks, bonks, marimba, laughs were rejected as "funny"; D-minor underscore + cinematic hits, Callum with `[curious] [intrigued] [whispers]`. Life hack (02): bright creator read (Liam, `[casual] [excited] [cheerful] [satisfied]`), close-up ASMR cardboard foley + clean pop/chime accents. (01, 02)
+6b. **Choose the voice yourself — don't ask the user to pick.** User: "you want to choose appropriate voices instead of asking from me". Render the fitting voice and move on; alternates only if rejected. Voice changes length a lot (same text: Chris 21.5 s … Will 26.8 s). (02)
 7. **Never guess word timings.** Use ElevenLabs `/with-timestamps` character alignment. (01)
 8. **One source of truth.** Cues reference *words* in `script.ts`; `build-timeline.ts` → `timeline.json`; picture, SFX, captions, music automation read it. Change the voice → rebuild → everything follows. (01)
-9. **ElevenLabs v3 ignores `speed`** (longer takes at 1.1/1.2) — edit text to change length. **No `previous_text`** — speak preceding line as context, cut it, splice. Account allows **4 concurrent requests** (use 3 workers). (01)
+9. **ElevenLabs v3 ignores `speed`** (longer takes at 1.1/1.2) — edit text to change length. **No `previous_text`** — speak preceding line as context, cut it, splice. Account concurrency limit is now **3** (was 4) — run ≤ 3 requests at once. (01, 02) (01)
 10. **Music must outlast the picture** — generate ~10% longer (45 s for a 41 s short). (01)
 11. **Bundled ffmpeg is minimal** (no alimiter/fps/scale): do DSP in TypeScript; ffmpeg only for decode + loudnorm measurement. Master −14 LUFS / ≤ −1 dBTP. (01)
 12. **Verify sync numerically** (`check-sync.ts`: SFX onsets ±1 frame, silences truly silent, voice ~12 dB over music) and let the user approve the audio-only mix before deep picture work. (01)

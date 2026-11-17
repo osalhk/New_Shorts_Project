@@ -32,7 +32,7 @@ New_Shorts_Project/
    and the audio pipeline in `scripts/coin/` (rename to `scripts/audio/`). Do not import across short
    folders — each short must build and render on its own.
 3. Copy `templates/plan.md` → `NN-slug/docs/plan.md` and `templates/short-README.md` → `NN-slug/README.md`.
-   Plan before building; ask the user about tone, length, voice and style when unclear.
+   Plan before building; ask the user about tone, length and style when unclear. **Choose the voice yourself** (see below) — don't ask.
 4. Add the short to the index table in `README.md`.
 
 ## Learning protocol (mandatory)
@@ -57,7 +57,8 @@ The goal is that every short is better than the last. Capture learnings **while 
 - One continuous scene, eased camera glides, no hard-cut montage; the viewer must always understand the space.
 - Show the mechanism directly (slow-mo, side-by-side), don't imply it with abstract overlays.
 - Tone: curious / mysterious / serious — never comedic SFX or music.
-- Narration is voice-over (ElevenLabs v3, Callum preferred); characters *present* the action — no lip-sync.
+- Narration is voice-over (ElevenLabs v3); characters *present* the action — no lip-sync.
+- **Pick the voice to fit the content, don't ask the user to choose:** mystery/trick → Callum (husky, `[curious]`); life-hack/kitchen/DIY → Liam (energetic creator, `[casual] [excited] [cheerful]`). Render with your pick; offer alternates only if the user rejects it.
 - Audio sync from measured timestamps only; one source of truth (`script.ts` → `timeline.json`).
 - Voice alone is flat: always layer ambience + music + action SFX; give the ending a complete line + music outro.
 - 9:16, 1080×1920, 30 fps, ~35–41 s is fine.
