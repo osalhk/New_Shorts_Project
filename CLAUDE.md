@@ -66,7 +66,7 @@ The goal is that every short is better than the last. Capture learnings **while 
 ## Practicalities
 
 - Secrets: `ELEVENLABS_API_KEY` in each short's gitignored `.env` (see `.env.example`). Never commit or echo it.
-- Run a short: `cd NN-slug && npm install && npx remotion studio` / `npx remotion render <Comp> out/<name>.mp4`.
+- Run a short: `cd NN-slug && npm install && npx remotion studio`. **Render outputs go in `NN-slug/out/`** (gitignored), e.g. `npx remotion render src/index.ts <Comp> out/<name>.mp4`.
 - GPU rendering setup and limits: see `playbook/rendering.md`.
 - Large/regenerable files (renders, bundles, raw downloads) stay out of git; keep `public/` assets
   needed to render in git (single files must be < 100 MB).
