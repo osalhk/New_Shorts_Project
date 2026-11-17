@@ -65,6 +65,10 @@ The goal is that every short is better than the last. Capture learnings **while 
 
 ## Practicalities
 
+- Generic skills in `.claude/skills/` (remotion-*, short-form-video, caption-animation, …) are references only.
+  When a skill conflicts with `LEARNINGS.md` or the standing rules above, **the learnings win**.
+- First render on a fresh clone downloads Chrome for Testing (~150 MB) into `node_modules/.remotion/` — slow once, then cached.
+
 - Secrets: `ELEVENLABS_API_KEY` in each short's gitignored `.env` (see `.env.example`). Never commit or echo it.
 - Run a short: `cd NN-slug && npm install && npx remotion studio`. **Render outputs go in `NN-slug/out/`** (gitignored), e.g. `npx remotion render src/index.ts <Comp> out/<name>.mp4`.
 - GPU rendering setup and limits: see `playbook/rendering.md`.
