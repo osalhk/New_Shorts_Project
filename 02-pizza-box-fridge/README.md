@@ -1,7 +1,7 @@
 # 02-pizza-box-fridge — "Make the box shrink"
 
 Pizza box won't fit in the fridge → tear the lid into 4 plates, fold the base into a small wedge that slides in.
-**Status:** milestone 1 ✅ audio approved (Liam, `mix-preview.mp3`); v1 rendered — `out/pizza-box.mp4` (1080×1920, 24.5 s) + `out/pizza-box.srt`; blocking approved 2026-11-18. **Spec:** 1080×1920, 30 fps, ~24.5 s (Liam), ElevenLabs v3.
+**Status:** milestone 1 ✅ audio approved (Liam, `mix-preview.mp3`); ✅ **Approved 2026-11-18** — `out/pizza-box.mp4` (1080×1920, 24.5 s) + `out/pizza-box.srt`; blocking approved 2026-11-18. **Spec:** 1080×1920, 30 fps, ~24.5 s (Liam), ElevenLabs v3.
 
 ## Audio pipeline
 ```bash
