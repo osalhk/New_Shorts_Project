@@ -10,6 +10,7 @@ Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned),
 | # | Folder | Topic | Status | Compositions |
 |---|--------|-------|--------|--------------|
 | 01 | [01-coin-toss](01-coin-toss/) | The fake coin flip: a wobble that never turns over | Approved (3D cartoon, v2) | `CoinToss` |
+| 02 | [02-pizza-box-fridge](02-pizza-box-fridge/) | Fold the pizza box into plates + a wedge that fits the fridge | Milestone 1: audio | — |
 
 ## Quick start (any short)
 
