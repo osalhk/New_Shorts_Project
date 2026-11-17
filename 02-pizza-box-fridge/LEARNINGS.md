@@ -8,5 +8,10 @@
 - 2026-11-17 — cues — "in"/"and"/"make" repeat in the script: always count occurrences (occ) across the whole narration, and keep cue order monotonic (a fridge-open cue landed after the slide → moved the fridge to be open from the hook).
 - 2026-11-17 — bootstrap — `cp -al ../01-coin-toss/node_modules` (hard links) avoids a 1.3 GB copy on a nearly full disk.
 
+- 2026-11-17 — user — "use the appropriate voices and sound effects for the video" → Callum's mysterious read doesn't suit a kitchen hack: content type decides the voice. Generated Liam / Will / Chris / Matilda with bright tags ([casual] [excited] [cheerful] [satisfied] [warmly]); default Liam (energetic creator). Same text: Liam 23 s, Chris 21.5 s, Matilda 23.4 s, Will 26.8 s — voice choice changes length a lot.
+- 2026-11-17 — sfx — rebuilt the library as close-up ASMR cardboard foley + clean modern accents (pop, success chime); one sound per visible action (4 plate taps, 2 rips, 2 folds, slices per stack beat).
+- 2026-11-17 — mix — transient-heavy foley loses ~0.8 LU in the limiter → mix.ts now iterates makeup gain until −14 LUFS (±0.3).
+- 2026-11-17 — elevenlabs — concurrency limit is now **3** (was 4): run at most 2–3 requests at once.
+
 ## Retro
 - (fill when approved)

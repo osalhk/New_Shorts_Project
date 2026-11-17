@@ -4,11 +4,11 @@
 - **Topic:** a whole pizza box won't fit in the fridge → turn the box itself into 4 plates + a small wedge container.
 - **Reference:** `docs/reference-analysis.md` (18 s realistic AI reel, ~9 cuts, 1–3 word captions, abrupt end).
 - **What we SHOW:** every fold clearly, from a readable angle, in one continuous kitchen space.
-- **Style:** 3D cartoon (01-coin-toss kit: `src/three` characters/props/stage). **Length:** ~28 s. **Voice:** Callum v3.
+- **Style:** 3D cartoon (01-coin-toss kit: `src/three` characters/props/stage). **Length:** ~28 s. **Voice:** friendly creator voice (default Liam; Will/Chris/Matilda alternates), ElevenLabs v3.
 - **Music:** ElevenLabs music, "clean modern curious kitchen-hack" bed (96 BPM, F major, not goofy).
 - **Loop seam:** last beat = fridge door closing on the small wedge; frame 0 = same open fridge with the big box not fitting.
 
-## Script (take1-callum, 26.8 s + 1.5 s outro = 28.3 s)
+## Script (take-liam-1, 23 s + 1.5 s outro = 24.5 s)
 | Beat | Line | Picture | Cue → SFX |
 |---|---|---|---|
 | B1 hook | Pizza box won't fit in your fridge? | Rafi pushes the big box at the open, crowded fridge; it hits the shelf | `bump` |

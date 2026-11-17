@@ -174,17 +174,23 @@ const place = (id: string, t: number, peakDb: number, opt: { rate?: number; pan?
   }
 };
 const LEVEL: Record<string, number> = {
-  bump: -14, whoosh: -22, tear: -16, crease: -18, fold: -19, rip: -15, place: -19, slice: -22, tuck: -18,
-  slide: -18, fridgeOpen: -19, fridgeClose: -15, pop: -20, sting: -16,
+  bump: -14, whoosh: -24, rustle: -21, tear: -15, crease: -17, fold: -18, rip: -15, plate: -18, slice: -21, tuck: -17,
+  slide: -17, fridgeClose: -16, pop: -21, sting: -18,
 };
 for (const [name, ev] of Object.entries(TL.events) as [string, { contact: number; sfx?: string }][]) {
   if (!ev.sfx || !(ev.sfx in LEVEL)) continue;
-  place(ev.sfx, ev.contact / TL.fps, LEVEL[ev.sfx], { pan: name === "bump" ? 0.2 : name === "open" ? 0.25 : 0 });
+  place(ev.sfx, ev.contact / TL.fps, LEVEL[ev.sfx], { pan: name === "bump" ? 0.2 : name === "open" ? 0.3 : 0 });
 }
-// second rip of the quarters (one per tear line)
-place("rip", E("rip") + 0.45, -18, { pan: -0.15 });
-// resolve after "a quarter of the space": soft sting under the door close
-place("sting", E("space") + 0.05, -20);
+// "Four plates": one tap per plate, alternating sides
+for (let k = 1; k < 4; k++) place("plate", E("plates") + k * 0.17, -18 - k, { pan: k % 2 ? 0.25 : -0.25 });
+// "rip": second tear line
+place("rip", E("rip") + 0.4, -17, { pan: -0.15 });
+// stacking: a slice per beat between stack and corner
+for (let k = 1; k < 3; k++) place("slice", E("stack") + k * ((E("corner") - E("stack")) / 3), -22 - k);
+// walls: second side folds in
+place("fold", E("sides") + 0.45, -19, { pan: 0.2 });
+// resolve after "a quarter of the space": door thump then a clean success chime
+place("sting", E("space") + 0.35, -21);
 
 /* ---------------- premix + master ---------------- */
 const mixL = new Float32Array(N), mixR = new Float32Array(N);
@@ -206,27 +212,32 @@ const lufs = (f: string) => {
   return { I: +j.input_i, TP: +j.input_tp, LRA: +j.input_lra };
 };
 const pre = lufs(path.join(pub, "premix.wav"));
-const gain = db(-14 - pre.I);
-// lookahead limiter, ceiling -1.3 dBFS (4x-oversampled peak estimate), 5 ms lookahead, 60 ms release
+// lookahead limiter, ceiling -1.7 dBFS (4x-oversampled peak estimate), 5 ms lookahead, 60 ms release.
+// Transient-heavy foley loses loudness in the limiter → iterate the makeup gain until the master hits -14 LUFS.
 const ceil = db(-1.7), LA = Math.round(0.005 * SR), rel = Math.exp(-1 / (0.06 * SR));
 const outL = new Float32Array(N), outR = new Float32Array(N);
 const need = new Float32Array(N);
-for (let i = 0; i < N; i++) {
-  let p = Math.max(Math.abs(mixL[i]), Math.abs(mixR[i]));
-  const nx = i + 1 < N ? Math.max(Math.abs(mixL[i + 1]), Math.abs(mixR[i + 1])) : p;
-  for (let k = 1; k < 4; k++) p = Math.max(p, Math.abs(p + ((nx - p) * k) / 4)); // crude inter-sample
-  p *= gain;
-  need[i] = p > ceil ? ceil / p : 1;
-}
-let gcur = 1;
-for (let i = 0; i < N; i++) {
-  let gmin = 1;
-  for (let k = 0; k <= LA && i + k < N; k += 4) gmin = Math.min(gmin, need[i + k]);
-  gcur = gmin < gcur ? gmin : rel * gcur + (1 - rel) * gmin;
-  outL[i] = mixL[i] * gain * gcur;
-  outR[i] = mixR[i] * gain * gcur;
-}
-writeWav(path.join(pub, "mix.wav"), [outL, outR], SR);
-const fin = lufs(path.join(pub, "mix.wav"));
+const master = (gain: number) => {
+  for (let i = 0; i < N; i++) {
+    let p = Math.max(Math.abs(mixL[i]), Math.abs(mixR[i]));
+    const nx = i + 1 < N ? Math.max(Math.abs(mixL[i + 1]), Math.abs(mixR[i + 1])) : p;
+    for (let k = 1; k < 4; k++) p = Math.max(p, Math.abs(p + ((nx - p) * k) / 4)); // crude inter-sample
+    p *= gain;
+    need[i] = p > ceil ? ceil / p : 1;
+  }
+  let gcur = 1;
+  for (let i = 0; i < N; i++) {
+    let gmin = 1;
+    for (let k = 0; k <= LA && i + k < N; k += 4) gmin = Math.min(gmin, need[i + k]);
+    gcur = gmin < gcur ? gmin : rel * gcur + (1 - rel) * gmin;
+    outL[i] = mixL[i] * gain * gcur;
+    outR[i] = mixR[i] * gain * gcur;
+  }
+  writeWav(path.join(pub, "mix.wav"), [outL, outR], SR);
+  return lufs(path.join(pub, "mix.wav"));
+};
+let gainDb = -14 - pre.I;
+let fin = master(db(gainDb));
+for (let it = 0; it < 3 && Math.abs(fin.I + 14) > 0.3; it++) { gainDb += -14 - fin.I; fin = master(db(gainDb)); }
 console.log(`premix I=${pre.I} TP=${pre.TP}  → mix I=${fin.I} LUFS TP=${fin.TP} dBTP LRA=${fin.LRA}`);
 if (Math.abs(fin.I + 14) > 0.6 || fin.TP > -1.0) console.log("⚠ master out of spec");

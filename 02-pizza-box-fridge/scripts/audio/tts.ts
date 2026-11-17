@@ -1,18 +1,19 @@
 /**
  * Generate a narration take with ElevenLabs v3 (with-timestamps): audio + character alignment.
  * Narration text lives in src/episodes/pizza-box/script.ts (NARRATION).
- * Usage: npx tsx scripts/audio/tts.ts <takeName> [stability]
+ * Usage: npx tsx scripts/audio/tts.ts <voiceName> <takeName> [stability]   (voiceName: key of VOICES)
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { EP, NARRATION, VOICE } from "../../src/episodes/pizza-box/script";
+import { EP, NARRATION, VOICES } from "../../src/episodes/pizza-box/script";
 
 const root = path.resolve(__dirname, "../..");
 const KEY = /ELEVENLABS_API_KEY=(\S+)/.exec(fs.readFileSync(path.join(root, ".env"), "utf8"))?.[1];
 if (!KEY) throw new Error("ELEVENLABS_API_KEY missing in .env");
-const [take, stab] = process.argv.slice(2);
-if (!take) throw new Error("usage: <takeName> [stability]");
+const [voiceName, take, stab] = process.argv.slice(2);
+const VOICE = VOICES[voiceName];
+if (!VOICE || !take) throw new Error("usage: <voiceName> <takeName> [stability]");
 
 (async () => {
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}/with-timestamps?output_format=mp3_44100_128`, {

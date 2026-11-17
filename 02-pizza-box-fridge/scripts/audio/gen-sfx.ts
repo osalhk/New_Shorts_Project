@@ -13,23 +13,23 @@ if (!KEY) throw new Error("ELEVENLABS_API_KEY missing in .env");
 const dir = path.join(root, `public/${EP}/sfx`);
 fs.mkdirSync(dir, { recursive: true });
 
-/** tactile, crisp, realistic — never comedic (LEARNINGS: tone) */
+/** life-hack foley: close-up ASMR cardboard + clean modern accents — tactile and satisfying, never comedic */
 const SFX: Record<string, { text: string; dur: number; loop?: boolean; inf?: number }> = {
-  ambience: { text: "Quiet modern home kitchen room tone at night, soft steady refrigerator hum, very faint distant city, calm, no music, no voices", dur: 16, loop: true, inf: 0.5 },
-  bump: { text: "A cardboard pizza box bumping into a full refrigerator shelf and jars, blocked, dull cardboard thud with a soft glass clink, close up", dur: 0.8, inf: 0.7 },
-  whoosh: { text: "Soft quick clean air whoosh transition, modern, subtle", dur: 0.8, inf: 0.6 },
-  tear: { text: "Long slow tear of corrugated cardboard along a fold, fibrous ripping, close up, dry", dur: 1.8, inf: 0.75 },
-  crease: { text: "Firm crease of thick cardboard being folded sharply, single crisp crack of a fold, close up, dry", dur: 0.6, inf: 0.75 },
-  fold: { text: "Cardboard sheet being folded over, soft papery flex and swish ending in a crease, close up, dry", dur: 0.9, inf: 0.7 },
-  rip: { text: "Quick sharp rip of cardboard into pieces, two fast tears, close up, dry", dur: 0.9, inf: 0.75 },
-  place: { text: "Four small cardboard squares set down on a table one after another, soft quick taps, close up, dry", dur: 1.2, inf: 0.7 },
-  slice: { text: "A pizza slice set down softly onto cardboard, soft muted pat, close up, dry", dur: 0.5, inf: 0.7 },
-  tuck: { text: "Cardboard flap being tucked into a slot, papery slide and soft snug click, close up, dry", dur: 0.8, inf: 0.75 },
-  slide: { text: "Small cardboard box sliding onto a refrigerator glass shelf, smooth short slide with a soft settle, close up", dur: 1.0, inf: 0.7 },
-  fridgeOpen: { text: "Refrigerator door opening, rubber seal releasing with a soft suction pop, hum gets louder", dur: 1.2, inf: 0.7 },
-  fridgeClose: { text: "Refrigerator door closing firmly, soft solid thump with seal, then quiet", dur: 1.0, inf: 0.7 },
-  pop: { text: "Satisfying soft subtle click pop, clean and minimal, like a lid snapping shut, close up", dur: 0.5, inf: 0.7 },
-  sting: { text: "Soft satisfying cinematic resolve hit, warm low boom with a gentle airy shimmer tail, clever and calm, not cheerful", dur: 2.0, inf: 0.6 },
+  ambience: { text: "Quiet modern home kitchen room tone, soft steady open refrigerator hum, calm, no music, no voices", dur: 16, loop: true, inf: 0.5 },
+  bump: { text: "Cardboard pizza box bumping into a full refrigerator shelf, blocked, dull hollow cardboard thud with a soft glass jar clink, close up", dur: 0.8, inf: 0.75 },
+  whoosh: { text: "Quick bright airy swoosh, clean modern social media video transition, subtle", dur: 0.6, inf: 0.65 },
+  rustle: { text: "Hands grabbing and lifting a cardboard pizza box, quick light cardboard rustle, close up, ASMR", dur: 0.7, inf: 0.7 },
+  tear: { text: "ASMR close up slow tear of corrugated pizza box cardboard along a fold line, crunchy fibrous ripping, satisfying, dry", dur: 1.6, inf: 0.8 },
+  crease: { text: "ASMR crisp firm cardboard crease, pressing a fold flat with a crunchy crack, satisfying, close up, dry", dur: 0.5, inf: 0.8 },
+  fold: { text: "ASMR cardboard panel folding over, soft papery flap and flex ending in a light crease, satisfying, close up, dry", dur: 0.8, inf: 0.8 },
+  rip: { text: "ASMR quick crunchy rip of corrugated cardboard, short and satisfying, close up, dry", dur: 0.6, inf: 0.8 },
+  plate: { text: "Single small square of cardboard dropped flat onto a wooden kitchen counter, soft flat slap, close up, dry", dur: 0.5, inf: 0.8 },
+  slice: { text: "A pizza slice set down onto cardboard, soft doughy pat with a tiny crust crunch, close up, dry", dur: 0.5, inf: 0.8 },
+  tuck: { text: "ASMR cardboard flap tucked into a slot, papery slide ending in a snug soft click, satisfying, close up", dur: 0.7, inf: 0.8 },
+  slide: { text: "Small cardboard box sliding onto a refrigerator glass shelf, smooth short slide and soft settle, close up", dur: 0.9, inf: 0.75 },
+  fridgeClose: { text: "Refrigerator door closing firmly, soft solid thump with rubber seal, then quiet", dur: 1.0, inf: 0.75 },
+  pop: { text: "Soft bright satisfying bubble pop accent, clean modern highlight sound, subtle, not cartoonish", dur: 0.5, inf: 0.75 },
+  sting: { text: "Short bright satisfying success chime with a warm soft swell, modern and clean, not cartoonish, not a game sound", dur: 1.6, inf: 0.65 },
 };
 
 /** user: "use the appropriate music" — smart kitchen-hack bed: curious + light, not goofy */

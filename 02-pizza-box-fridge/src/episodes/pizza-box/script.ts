@@ -5,21 +5,25 @@
  */
 export const EP = "pizza-box";
 /** chosen voice take (public/pizza-box/takes/<TAKE>.wav + .align.json) */
-export const TAKE = "take1-callum";
+export const TAKE = "take-liam-1";
 /** seconds of music outro after the last spoken word */
 export const OUTRO = 1.5;
-export const VOICE = "N2lVS1w4EtoT3dr4eOWO"; // Callum
+/** friendly creator voices suit a kitchen hack (Callum = mysterious, used for 01) */
+export const VOICES: Record<string, string> = {
+  liam: "TX3LPaxmHKxFdv7VOQHJ", will: "bIHbv24MWmeRgasZH58o", chris: "iP95p4xoKVk53GoZ742B", matilda: "XrExE9yKIg1WjnnlVkGX", callum: "N2lVS1w4EtoT3dr4eOWO",
+};
+export const VOICE = VOICES.liam;
 
 /** v3 audio tags set delivery; ellipses give breathing room for the action */
-export const NARRATION = `[curious] Pizza box won't fit in your fridge?
+export const NARRATION = `[casual] Pizza box won't fit in your fridge?
 
-[intrigued] Make it shrink.
+[excited] Make it shrink.
 
 Tear the lid off along the crease.
 
 Fold it into quarters... and rip.
 
-[pleased] Four plates. Zero dishes.
+[cheerful] Four plates. Zero dishes.
 
 Stack the slices in one corner.
 
@@ -27,13 +31,13 @@ Fold the sides in... to make walls.
 
 Tuck the top flap over...
 
-[knowingly] and it slides right in.
+[satisfied] and it slides right in.
 
-[softly] Same pizza. A quarter of the space.`;
+[warmly] Same pizza. A quarter of the space.`;
 
 export type SfxId =
-  | "bump" | "whoosh" | "tear" | "crease" | "fold" | "rip" | "place" | "slice" | "tuck"
-  | "slide" | "fridgeOpen" | "fridgeClose" | "pop" | "sting";
+  | "bump" | "whoosh" | "rustle" | "tear" | "crease" | "fold" | "rip" | "plate" | "slice" | "tuck"
+  | "slide" | "fridgeClose" | "pop" | "sting";
 
 export type Cue = {
   name: string;
@@ -52,16 +56,17 @@ export const CUES: Cue[] = [
   // B1 hook: box pushed at a full fridge, it hits the shelf
   { name: "bump", word: "fit", offset: -0.05, lead: 4, sfx: "bump" },
   // B2 promise: glide from fridge to the counter
-  { name: "glide", word: "make", occ: 1, offset: -0.3 },
+  { name: "glide", word: "make", occ: 1, offset: -0.3, sfx: "rustle" },
   { name: "shrink", word: "shrink", sfx: "whoosh" },
   // B3 tear lid
   { name: "tear", word: "tear", lead: 3, sfx: "tear" },
   { name: "lidOff", word: "crease", at: "end", offset: -0.05, sfx: "crease" },
   // B4 quarters
   { name: "fold", word: "fold", occ: 1, lead: 3, sfx: "fold" },
+  { name: "fold2", word: "quarters", lead: 3, sfx: "fold" },
   { name: "rip", word: "rip", lead: 3, sfx: "rip" },
   // B5 plates
-  { name: "plates", word: "four", sfx: "place" },
+  { name: "plates", word: "four", sfx: "plate" },
   { name: "zero", word: "zero", sfx: "pop" },
   // B6 stack
   { name: "stack", word: "stack", lead: 3, sfx: "slice" },
@@ -74,7 +79,7 @@ export const CUES: Cue[] = [
   { name: "tucked", word: "over", at: "end", offset: -0.05 },
   // B9 fridge payoff
   // fridge stays open from the hook: Rafi turns back to it
-  { name: "open", word: "and", occ: 2, offset: -0.2 },
+  { name: "open", word: "and", occ: 2, offset: -0.2, sfx: "whoosh" },
   { name: "slide", word: "slides", lead: 4, sfx: "slide" },
   { name: "inside", word: "in", occ: 4, at: "end", offset: 0.05 },
   // B10 resolve + loop
