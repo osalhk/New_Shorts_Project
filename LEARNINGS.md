@@ -1,0 +1,33 @@
+# Cross-short learnings
+
+Distilled rules that apply to every short. Each entry: rule — why (source short).
+Update by merging/editing, not appending duplicates. Per-short detail lives in `NN-slug/LEARNINGS.md`.
+
+## Story, retention, staging
+1. **Viewers must always understand the space.** One continuous scene with eased glides; hold key info ≥ 0.8 s. — 11 hard cuts in 23 s was rejected as stressful/unclear (01-coin-toss v1).
+2. **Show the mechanism directly** (slow-mo, ghost side-by-side comparison), not via abstract overlays. (01)
+3. **Characters present, voice narrates.** No lip-sync/talking heads; characters act, react and look at the object on the voice beats. Talking-head lip-sync makes it boring. (01)
+4. **Captions: one phrase per sentence, held ≥ 1 s (target 1.5 s)**, active-word highlight, a few gold keywords. 1–3 word flashes every 0.6 s are exhausting. Keep captions clear of the action's path. (01)
+5. **Loop the ending** into the opening beat, but give the last line a complete sentence + short music outro — a cut-off "which is exactly why—" felt unfinished. (01)
+
+## Audio
+6. **Tone is curious / serious.** Plucks, bonks, marimba, laughs, "ooh" walla were rejected as "funny". D-minor investigation underscore + cinematic hits approved; ElevenLabs v3 tags `[curious] [intrigued] [whispers] [softly]` set voice tone. (01)
+7. **Never guess word timings.** Use ElevenLabs `/with-timestamps` character alignment. (01)
+8. **One source of truth.** Cues reference *words* in `script.ts`; `build-timeline.ts` → `timeline.json`; picture, SFX, captions, music automation read it. Change the voice → rebuild → everything follows. (01)
+9. **ElevenLabs v3 ignores `speed`** (longer takes at 1.1/1.2) — edit text to change length. **No `previous_text`** — speak preceding line as context, cut it, splice. Account allows **4 concurrent requests** (use 3 workers). (01)
+10. **Music must outlast the picture** — generate ~10% longer (45 s for a 41 s short). (01)
+11. **Bundled ffmpeg is minimal** (no alimiter/fps/scale): do DSP in TypeScript; ffmpeg only for decode + loudnorm measurement. Master −14 LUFS / ≤ −1 dBTP. (01)
+12. **Verify sync numerically** (`check-sync.ts`: SFX onsets ±1 frame, silences truly silent, voice ~12 dB over music) and let the user approve the audio-only mix before deep picture work. (01)
+
+## Camera & picture
+13. **9:16 is narrow** — horizontal FOV ≈ 56% of vertical; pull back / go more frontal than intuition says. (01)
+14. **Hands read badly end-on** — shoot from the thumb side, slightly above. (01)
+15. **Check camera elevation against the physics** the story claims (a low camera showed the silver underside of a "gold-always-up" wobble). (01)
+16. **Automate continuity checks** for per-frame jumps of pose/prop/wrist (`check-continuity.ts`). (01)
+
+## Rendering
+17. GPU: Chrome for Testing + `--gl=angle` + forced NVIDIA EGL vendor (user not in render/video groups) → ~3.9× faster. Latency-bound: more concurrency doesn't help. (01)
+
+## Process
+18. Split planning by discipline (script/retention, camera/staging, audio sync) with separate agents, then merge — the merge surfaces conflicts early. (01)
+19. Keep the previous approved version archived before a big rework; work in milestones with user approval at each. (01)

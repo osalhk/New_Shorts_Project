@@ -1,0 +1,22 @@
+# New Shorts Project
+
+Vertical (9:16) explainer Shorts/Reels built with Remotion + React (+ three.js for 3D),
+ElevenLabs voice/SFX/music, and a measured-timing audio pipeline.
+
+Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned), and `playbook/`.
+
+## Shorts
+
+| # | Folder | Topic | Status | Compositions |
+|---|--------|-------|--------|--------------|
+| 01 | [01-coin-toss](01-coin-toss/) | The fake coin flip: a wobble that never turns over | Approved (3D cartoon, v2) | `CoinToss` |
+
+## Quick start (any short)
+
+```bash
+cd NN-slug
+npm install
+cp .env.example .env    # add ELEVENLABS_API_KEY (only needed to regenerate audio)
+npx remotion studio     # preview
+npx remotion render <CompositionId> out/<name>.mp4
+```

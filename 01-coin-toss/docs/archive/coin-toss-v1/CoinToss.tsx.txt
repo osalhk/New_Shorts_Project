@@ -1,0 +1,435 @@
+import React from "react";
+import * as THREE from "three";
+import { RoundedBox } from "@react-three/drei";
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
+import { clamp, easeIn, easeInOut, easeOut, easeOutBack, sampleCamera } from "../../lib/anim";
+import { sampleCharacter } from "../../lib/rig";
+import type { CameraKey, CharacterTrack, Vec3 } from "../../lib/types";
+import { fontFamily } from "../../overlay/fonts";
+import { project } from "../../shorts/ShortEpisode";
+import { Character } from "../../three/Character";
+import { Stage } from "../../three/Stage";
+import T from "./timing.json";
+
+/**
+ * Original timing study: our own characters (Rafi, Jo), coin, script and voice,
+ * cut and synced to a measured reference rhythm. 30 fps, 690 frames.
+ */
+export const FPS = 30;
+export const FRAMES = 690;
+const EV = T.events as Record<string, number>;
+const fr = (s: number) => Math.round(s * FPS);
+const SKIN = "#c98e64";
+const SKIN_D = "#b07650";
+const HL = "#5dff7a";
+
+/* ---------------- coin (original two-tone star coin, physically based) ---------------- */
+const STAR = (() => {
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 0.055 : 0.14;
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    if (i === 0) sh.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else sh.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  sh.closePath();
+  return new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.004, bevelSegments: 2 });
+})();
+const REEDS = 120;
+const reedMatrices = (() => {
+  const m = new THREE.Object3D();
+  return Array.from({ length: REEDS }).map((_, i) => {
+    const a = (i / REEDS) * Math.PI * 2;
+    m.position.set(Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3);
+    m.rotation.set(0, -a, 0);
+    m.updateMatrix();
+    return m.matrix.clone();
+  });
+})();
+const Reeds: React.FC = () => {
+  const mesh = React.useMemo(() => {
+    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.006, 0.04, 0.008), new THREE.MeshPhysicalMaterial({ color: "#cfd5dc", metalness: 1, roughness: 0.32 }), REEDS);
+    reedMatrices.forEach((mm, i) => im.setMatrixAt(i, mm));
+    im.castShadow = true;
+    return im;
+  }, []);
+  return <primitive object={mesh} />;
+};
+const silver = { color: "#d9dee5", metalness: 1, roughness: 0.22, clearcoat: 0.4, clearcoatRoughness: 0.2 };
+const gold = { color: "#e8c25a", metalness: 1, roughness: 0.28, clearcoat: 0.3 };
+const Coin: React.FC<{ p: Vec3; r?: Vec3; s?: number; tint?: number; ghost?: number }> = ({ p, r = [0, 0, 0], s = 1, tint = 0, ghost = 1 }) => (
+  <group position={p} rotation={r} scale={s}>
+    <mesh castShadow>
+      <cylinderGeometry args={[0.296, 0.296, 0.04, 64]} />
+      <meshPhysicalMaterial {...silver} transparent={ghost < 1} opacity={ghost} />
+    </mesh>
+    {ghost >= 1 ? <Reeds /> : null}
+    {[1, -1].map((side) => (
+      <group key={side} rotation={[side > 0 ? 0 : Math.PI, 0, 0]}>
+        {/* raised rim */}
+        <mesh position={[0, 0.021, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.272, 0.012, 10, 64]} />
+          <meshPhysicalMaterial {...silver} />
+        </mesh>
+        {/* inner field: gold on the "your side" face, matte silver on the other */}
+        <mesh position={[0, 0.0205, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.215, 64]} />
+          <meshPhysicalMaterial {...(side > 0 ? gold : { ...silver, roughness: 0.4 })} color={side > 0 && tint > 0.5 ? HL : side > 0 ? gold.color : "#c3cad3"} emissive={side > 0 && tint > 0.5 ? HL : "#000000"} emissiveIntensity={tint * 0.5} />
+        </mesh>
+        {/* bimetal ring between field and rim */}
+        <mesh position={[0, 0.021, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.215, 0.258, 64]} />
+          <meshPhysicalMaterial {...silver} roughness={0.3} />
+        </mesh>
+        {/* dotted border ring */}
+        {Array.from({ length: 36 }).map((_, k) => {
+          const a = (k / 36) * Math.PI * 2;
+          return (
+            <mesh key={k} position={[Math.cos(a) * 0.237, 0.024, Math.sin(a) * 0.237]}>
+              <sphereGeometry args={[0.006, 6, 4]} />
+              <meshPhysicalMaterial {...silver} />
+            </mesh>
+          );
+        })}
+        {side > 0 ? (
+          <mesh position={[0, 0.021, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={STAR}>
+            <meshPhysicalMaterial color={tint > 0.5 ? "#2fbf4f" : "#c9a23e"} metalness={1} roughness={0.2} clearcoat={0.5} />
+          </mesh>
+        ) : (
+          <mesh position={[0, 0.022, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.06, 0.1, 6]} />
+            <meshPhysicalMaterial {...silver} roughness={0.25} />
+          </mesh>
+        )}
+      </group>
+    ))}
+  </group>
+);
+
+/* ---------------- macro hand (original rig, rounded and detailed) ---------------- */
+type HandPose = { middle: number; others: number; thumb: number; thumbLift: number; palmUp: number };
+const skinMat = { color: SKIN, envMapIntensity: 0.45, roughness: 0.58, sheen: 0.6, sheenColor: "#ff9a7a", sheenRoughness: 0.5, clearcoat: 0.08 };
+const Seg: React.FC<{ len: number; w: number; hl?: number; nail?: boolean; crease?: boolean }> = ({ len, w, hl = 0, nail, crease }) => (
+  <>
+    <mesh position={[0, 0, -len / 2]} rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
+      <capsuleGeometry args={[w / 2, Math.max(0.01, len - w * 0.6), 8, 16]} />
+      <meshPhysicalMaterial {...skinMat} />
+    </mesh>
+    {crease ? (
+      <mesh position={[0, w * 0.47, -0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[w * 0.55, 0.012]} />
+        <meshBasicMaterial color={SKIN_D} transparent opacity={0.7} />
+      </mesh>
+    ) : null}
+    {nail ? (
+      <mesh position={[0, w * 0.42, -len + w * 0.42]} rotation={[-Math.PI / 2 + 0.12, 0, 0]} scale={[1, 1.25, 0.25]}>
+        <sphereGeometry args={[w * 0.36, 16, 10]} />
+        <meshPhysicalMaterial color="#f3d6cb" roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} />
+      </mesh>
+    ) : null}
+    {hl > 0.01 ? (
+      <mesh position={[0, 0, -len / 2]} rotation={[Math.PI / 2, 0, 0]}>
+        <capsuleGeometry args={[w * 0.62, Math.max(0.01, len - w * 0.6), 6, 12]} />
+        <meshBasicMaterial color={HL} transparent opacity={0.42 * hl} toneMapped={false} depthWrite={false} />
+      </mesh>
+    ) : null}
+  </>
+);
+const Finger: React.FC<{ x: number; curl: number; len?: number; hl?: number }> = ({ x, curl, len = 0.36, hl = 0 }) => (
+  <group position={[x, 0, -0.46]} rotation={[-curl * 0.9, 0, 0]}>
+    <Seg len={len} w={0.19} hl={hl} crease />
+    <group position={[0, 0, -len]} rotation={[-curl * 1.3, 0, 0]}>
+      <Seg len={len * 0.85} w={0.18} hl={hl} crease />
+      <group position={[0, 0, -len * 0.85]} rotation={[-curl * 0.9, 0, 0]}>
+        <Seg len={len * 0.62} w={0.17} hl={hl} nail />
+      </group>
+    </group>
+  </group>
+);
+const Hand: React.FC<{ pose: HandPose; hlMiddle?: number; hlThumb?: number }> = ({ pose, hlMiddle = 0, hlThumb = 0 }) => (
+  <group>
+    {/* palm: rounded slab + heel + knuckle row */}
+    <RoundedBoxPalm />
+    {[-0.33, -0.11, 0.11, 0.33].map((x) => (
+      <mesh key={x} position={[x, 0.07, -0.44]} castShadow>
+        <sphereGeometry args={[0.11, 16, 12]} />
+        <meshPhysicalMaterial {...skinMat} />
+      </mesh>
+    ))}
+    {/* palm lines (visible from above in the catch shot) */}
+    {[
+      [0.02, -0.1, 0.55, -0.25],
+      [-0.05, 0.1, 0.45, 0.2],
+      [0.18, 0.15, 0.4, 1.1],
+    ].map(([x, z, w, r], k) => (
+      <mesh key={k} position={[x, 0.142, z]} rotation={[-Math.PI / 2, 0, r]}>
+        <planeGeometry args={[w, 0.014]} />
+        <meshBasicMaterial color={SKIN_D} transparent opacity={0.55} />
+      </mesh>
+    ))}
+    <mesh position={[0, -0.02, 0.62]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+      <capsuleGeometry args={[0.22, 0.3, 8, 16]} />
+      <meshPhysicalMaterial {...skinMat} color={SKIN_D} />
+    </mesh>
+    <Finger x={-0.33} curl={pose.others} len={0.3} />
+    <Finger x={-0.11} curl={pose.middle} len={0.38} hl={hlMiddle} />
+    <Finger x={0.11} curl={pose.others} len={0.35} />
+    <Finger x={0.33} curl={pose.others} len={0.28} />
+    <group position={[-0.5, 0.05, -0.12]} rotation={[0, 0.9 - pose.thumb * 0.6, 0.35 + pose.thumbLift]}>
+      <mesh position={[0.05, -0.02, 0.12]} scale={[1, 0.7, 1.3]}>
+        <sphereGeometry args={[0.2, 16, 12]} />
+        <meshPhysicalMaterial {...skinMat} />
+      </mesh>
+      <Seg len={0.34} w={0.21} hl={hlThumb} crease />
+      <group position={[0, 0, -0.34]} rotation={[0, -0.5 * pose.thumb, 0]}>
+        <Seg len={0.3} w={0.2} hl={hlThumb} nail />
+      </group>
+    </group>
+  </group>
+);
+const RoundedBoxPalm: React.FC = () => (
+  <RoundedBox args={[0.92, 0.27, 0.98]} radius={0.12} smoothness={6} castShadow receiveShadow>
+    <meshPhysicalMaterial {...skinMat} />
+  </RoundedBox>
+);
+const GRIP: HandPose = { middle: 0.05, others: 0.95, thumb: 1, thumbLift: 0, palmUp: 0 };
+const OPEN: HandPose = { middle: 0.02, others: 0.05, thumb: 0, thumbLift: -0.2, palmUp: 1 };
+
+/* ---------------- shots ---------------- */
+type Shot = { from: number; to: number; cam: CameraKey[]; kind: "macro" | "side" | "top" | "face" | "eye" | "wobble" | "palm" | "reveal" };
+const SHOTS: Shot[] = [
+  { from: 0, to: 66, kind: "macro", cam: [{ f: 0, pos: [1.4, 1.5, 2.6], target: [0, 0.25, -0.6], fov: 32, shot: "hook-hand" }, { f: 66, pos: [1.1, 1.25, 2.1], target: [0, 0.25, -0.6], fov: 32 }] },
+  { from: 66, to: 138, kind: "side", cam: [{ f: 0, pos: [2.4, 0.6, -0.7], target: [0, 0.2, -0.95], fov: 30, shot: "finger-side" }, { f: 72, pos: [2.1, 0.55, -0.75], target: [0, 0.2, -0.95], fov: 30 }] },
+  { from: 138, to: 177, kind: "top", cam: [{ f: 0, pos: [0.2, 3.1, -0.4], target: [-0.05, 0.2, -0.95], fov: 34, shot: "thumb-top" }, { f: 39, pos: [0.15, 2.8, -0.5], target: [-0.05, 0.2, -0.95], fov: 34 }] },
+  { from: 177, to: 224, kind: "face", cam: [{ f: 0, pos: [0.05, 1.98, 2.2], target: [0, 1.95, 0], fov: 32, shot: "smirk" }, { f: 47, pos: [0.05, 1.98, 1.95], target: [0, 1.95, 0], fov: 32 }] },
+  { from: 224, to: 261, kind: "macro", cam: [{ f: 0, pos: [0.9, 1.6, 1.5], target: [-0.05, 0.25, -0.9], fov: 30, shot: "side-up" }, { f: 37, pos: [0.8, 1.45, 1.3], target: [-0.05, 0.25, -0.9], fov: 30 }] },
+  { from: 261, to: 345, kind: "side", cam: [{ f: 0, pos: [3.2, 1.0, 0.4], target: [-0.1, 0.9, -0.95], fov: 40, shot: "toss" }, { f: 84, pos: [3.0, 1.1, 0.35], target: [-0.1, 1.0, -0.95], fov: 40 }] },
+  { from: 345, to: 375, kind: "wobble", cam: [{ f: 0, pos: [0.0, 1.95, 2.7], target: [0, 1.9, 0], fov: 32, shot: "eye-line" }, { f: 30, pos: [0.0, 1.95, 2.45], target: [0, 1.9, 0], fov: 32 }] },
+  { from: 375, to: 420, kind: "eye", cam: [{ f: 0, pos: [0.14, 2.07, 0.9], target: [0.135, 2.07, 0], fov: 24, shot: "eye-macro" }, { f: 45, pos: [0.14, 2.07, 0.78], target: [0.135, 2.07, 0], fov: 24 }] },
+  { from: 420, to: 480, kind: "wobble", cam: [{ f: 0, pos: [0.0, 1.9, 2.8], target: [0, 1.75, 0], fov: 32, shot: "wobbling" }, { f: 60, pos: [0.0, 1.9, 2.5], target: [0, 1.75, 0], fov: 32 }] },
+  { from: 480, to: 585, kind: "palm", cam: [{ f: 0, pos: [0.0, 3.4, -0.2], target: [0, 0.2, -0.3], fov: 36, shot: "palm-catch" }, { f: 105, pos: [0.0, 3.0, -0.25], target: [0, 0.2, -0.3], fov: 36 }] },
+  { from: 585, to: 690, kind: "reveal", cam: [{ f: 0, pos: [0.2, 1.85, 5.6], target: [0.2, 1.45, 0], fov: 36, shot: "reaction" }, { f: 105, pos: [0.2, 1.85, 5.1], target: [0.2, 1.45, 0], fov: 36 }] },
+];
+
+const rafiTrack = (keys: CharacterTrack["keys"]): CharacterTrack => ({ id: "rafi", keys: [{ f: 0, x: 0, z: 0, face: 0, pose: "idle", expr: "smug", gaze: "camera" }, ...keys] });
+
+/** Studio backdrop: one saturated seamless colour + vignette (reference technique, own colour). */
+const Backdrop: React.FC = () => (
+  <>
+    <color attach="background" args={["#f2a84e"]} />
+    <hemisphereLight args={["#fff3dd", "#a8642a", 0.55]} />
+    <directionalLight position={[2.5, 5, 4]} intensity={2.6} color="#fff3e0" castShadow shadow-mapSize={[2048, 2048]} shadow-radius={6} shadow-bias={-0.0004} />
+    <directionalLight position={[-3, 2, 2]} intensity={0.6} color="#ffe1b0" />
+    <directionalLight position={[0, 3, -5]} intensity={1.4} color="#ffffff" />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.6, 0]} receiveShadow>
+      <planeGeometry args={[40, 40]} />
+      <meshStandardMaterial color="#e8963a" roughness={1} envMapIntensity={0.12} />
+    </mesh>
+  </>
+);
+
+const World: React.FC<{ shot: Shot; f: number; g: number; cam: { pos: Vec3; target: Vec3; fov: number } }> = ({ shot, f, g, cam }) => {
+  const k = shot.kind;
+  if (k === "face" || k === "eye" || k === "wobble" || k === "reveal") {
+    const lipOn = k === "face" || k === "eye" || k === "wobble";
+    const wob = g - fr(EV.pop);
+    const coinP: Vec3 = [0.12, 1.32 + Math.sin(g * 0.15) * 0.02, 0.95];
+    const tilt = Math.sin(wob * 0.55) * 0.5;
+    return (
+      <>
+        <Backdrop />
+        <Character
+          id="rafi"
+          state={sampleCharacter(rafiTrack(k === "reveal" ? [{ f: 0, x: -0.45, face: 0.35, gaze: [0.75, 1.9, 0], expr: "smug" }] : k === "wobble" ? [{ f: 0, gaze: coinP, expr: "smug" }] : []), f, FPS, k)}
+          cameraPos={cam.pos}
+          mouthLevel={lipOn ? (T.lip as number[])[g] : 0}
+          mouthSeed={g}
+        />
+        {k === "reveal" ? (
+          <Character
+            id="jo"
+            state={sampleCharacter({ id: "jo", keys: [{ f: 0, x: 0.85, z: 0.1, face: -0.35, pose: "idle", expr: "curious", gaze: [-0.45, 1.9, 0] }, { f: 8, expr: "surprised", pose: "startled", blend: 6, gaze: "camera" }, { f: 60, pose: "celebrate", blend: 12 }] }, f, FPS, "reveal")}
+            cameraPos={cam.pos}
+            scale={0.97}
+          />
+        ) : null}
+        {k === "wobble" ? (
+          <Coin p={coinP} r={[0.25 + tilt, g * 0.2, Math.cos(wob * 0.55) * 0.35]} s={0.55} />
+        ) : null}
+      </>
+    );
+  }
+  // hand shots (the hand lives at the origin)
+  const gripToOpen = k === "palm" ? 1 : 0;
+  const hp = gripToOpen ? OPEN : GRIP;
+  let pose = hp;
+  // toss: thumb flicks at EV.pop, snap pose at EV.snap
+  if (shot.from === 261) {
+    const flick = easeOut(clamp((g - fr(EV.pop) + 2) / 5));
+    pose = { ...GRIP, thumbLift: -0.6 * flick, thumb: 1 - flick * 0.6 };
+    if (g >= fr(EV.snap) - 3) pose = { ...pose, middle: 0.4, thumb: 0.3 };
+  }
+  const coinOnFinger: Vec3 = [-0.11, 0.2, -1.0];
+  let coinP: Vec3 = coinOnFinger;
+  let coinR: Vec3 = [0, 0, 0];
+  if (shot.from === 261) {
+    const t = (g - fr(EV.pop)) / FPS;
+    if (t > 0) {
+      const y = Math.min(1.7, 4.0 * t - 3.2 * t * t);
+      coinP = [coinOnFinger[0], coinOnFinger[1] + Math.max(0, y), coinOnFinger[2]];
+      coinR = [Math.sin(t * 9) * 0.45, t * 4, Math.cos(t * 9) * 0.3]; // wobbles, never flips over
+    }
+  }
+  let tint = 0;
+  if (k === "palm") {
+    const land = fr(EV.palm);
+    const t = clamp((g - (land - 10)) / 10);
+    coinP = [0, 0.2 + (1 - easeIn(t)) * 2.6, -0.3];
+    coinR = [Math.sin(g * 0.5) * 0.35 * (1 - t), g * 0.1, 0];
+    tint = easeInOut(clamp((g - fr(EV.sideUp)) / 8));
+  }
+  const hlMiddle = shot.from === 66 ? easeInOut(clamp((g - fr(EV.middleFinger)) / 6)) * (0.75 + 0.25 * Math.sin(g * 0.4)) : 0;
+  const hlThumb = shot.from === 138 ? easeInOut(clamp((g - fr(EV.thumb)) / 6)) * (0.75 + 0.25 * Math.sin(g * 0.4)) : 0;
+  return (
+    <>
+      <Backdrop />
+      <group position={[0, 0, 0]} rotation={[0, 0, 0]}>
+        <Hand pose={pose} hlMiddle={hlMiddle} hlThumb={hlThumb} />
+      </group>
+      <Coin p={coinP} r={coinR} s={1} tint={tint} />
+      {shot.from === 261 && g > fr(EV.pop) && g < fr(EV.pop) + 14
+        ? [1, 2, 3].map((k) => <Coin key={k} p={[coinP[0], coinP[1] - k * 0.07 * (1 - (g - fr(EV.pop)) / 14), coinP[2]]} r={coinR} ghost={0.25 / k} />)
+        : null}
+    </>
+  );
+};
+
+/* ---------------- 2D overlays ---------------- */
+const Chevrons: React.FC<{ x: number; y: number; f: number }> = ({ x, y, f }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+    {[0, 1].map((k) => {
+      const t = ((f + k * 6) % 24) / 24;
+      return <path key={k} d={`M ${x - 60} ${y - t * 160 + k * 60} L ${x} ${y - 70 - t * 160 + k * 60} L ${x + 60} ${y - t * 160 + k * 60}`} stroke="#4aa3ff" strokeWidth={26} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={1 - t} />;
+    })}
+  </svg>
+);
+const RotArrows: React.FC<{ x: number; y: number; rx: number; ry: number; f: number; color: string; o: number }> = ({ x, y, rx, ry, f, color, o }) => {
+  const a = f * 0.18;
+  const arc = (start: number) => {
+    const p0 = [x + Math.cos(start) * rx, y + Math.sin(start) * ry];
+    const p1 = [x + Math.cos(start + 2.4) * rx, y + Math.sin(start + 2.4) * ry];
+    const tip = [x + Math.cos(start + 2.6) * rx, y + Math.sin(start + 2.6) * ry];
+    return { d: `M ${p0[0]} ${p0[1]} A ${rx} ${ry} 0 0 1 ${p1[0]} ${p1[1]}`, tip, base: p1 };
+  };
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: o }}>
+      {[a, a + Math.PI].map((s, k) => {
+        const { d, tip, base } = arc(s);
+        const ang = Math.atan2(tip[1] - base[1], tip[0] - base[0]);
+        return (
+          <g key={k}>
+            <path d={d} stroke={color} strokeWidth={22} fill="none" strokeLinecap="round" />
+            <polygon points={`${tip[0] + Math.cos(ang) * 24},${tip[1] + Math.sin(ang) * 24} ${base[0] + Math.cos(ang + 1.6) * 26},${base[1] + Math.sin(ang + 1.6) * 26} ${base[0] + Math.cos(ang - 1.6) * 26},${base[1] + Math.sin(ang - 1.6) * 26}`} fill={color} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+const Overlays: React.FC<{ shot: Shot; g: number; cam: { pos: Vec3; target: Vec3; fov: number } }> = ({ shot, g, cam }) => {
+  const out: React.ReactNode[] = [];
+  if (shot.from === 224 && g >= fr(EV.onTop) - 3) {
+    const pr = project(cam, [-0.11, 0.3, -1.0]);
+    out.push(<Chevrons key="ch" x={pr.x} y={pr.y - 120} f={g} />);
+  }
+  if (shot.from === 345) {
+    const eye = project(cam, [0.135, 2.07, 0.3]);
+    const coin = project(cam, [0.12, 1.32, 0.95]);
+    const p = easeOut(clamp((g - 348) / 12));
+    out.push(
+      <svg key="el" width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <line x1={eye.x} y1={eye.y} x2={eye.x + (coin.x - eye.x) * p} y2={eye.y + (coin.y - eye.y) * p} stroke="#ffd23f" strokeWidth={14} strokeDasharray="4 22" strokeLinecap="round" />
+      </svg>,
+    );
+  }
+  if (shot.from === 375) {
+    const c = project(cam, [0.135, 2.07, 0.3]);
+    const o = easeOut(clamp((g - fr(EV.looks)) / 6));
+    out.push(<RotArrows key="ra" x={c.x} y={c.y} rx={330} ry={330} f={g} color="#ffd23f" o={o} />);
+    // reflected coin edge spinning in the pupil, as seen by the viewer
+    out.push(
+      <svg key="refl" width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: o }}>
+        <line x1={c.x} y1={c.y - 70} x2={c.x} y2={c.y + 70} stroke="#e9eef5" strokeWidth={14} strokeLinecap="round" transform={`rotate(${g * 12} ${c.x} ${c.y})`} />
+      </svg>,
+    );
+  }
+  if (shot.from === 420) {
+    const c = project(cam, [0.12, 1.32, 0.95]);
+    const o = easeOut(clamp((g - (fr(EV.wobble) - 12)) / 6));
+    out.push(<RotArrows key="orb" x={c.x} y={c.y} rx={230} ry={90} f={g} color="#3ee86a" o={o} />);
+  }
+  if (shot.from === 261 && g >= fr(EV.snap) && g < fr(EV.snap) + 8) {
+    const c = project(cam, [-0.3, 0.4, -0.95]);
+    const t = (g - fr(EV.snap)) / 8;
+    out.push(
+      <svg key="snap" width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: 1 - t }}>
+        {Array.from({ length: 8 }).map((_, k) => {
+          const a = (k / 8) * Math.PI * 2;
+          return <line key={k} x1={c.x + Math.cos(a) * (60 + t * 60)} y1={c.y + Math.sin(a) * (60 + t * 60)} x2={c.x + Math.cos(a) * (110 + t * 90)} y2={c.y + Math.sin(a) * (110 + t * 90)} stroke="#fffbe6" strokeWidth={12} strokeLinecap="round" />;
+        })}
+      </svg>,
+    );
+  }
+  return <>{out}</>;
+};
+
+/** Captions: 1–3 words, white heavy type, soft shadow, no box (reference technique). */
+const Captions: React.FC<{ g: number }> = ({ g }) => {
+  const t = g / FPS;
+  const c = (T.groups as { text: string; start: number; end: number }[]).find((x) => t >= x.start && t < x.end);
+  if (!c) return null;
+  const pop = easeOutBack(clamp((t - c.start) * 14));
+  return (
+    <div style={{ position: "absolute", left: 60, right: 60, top: 1300, textAlign: "center" }}>
+      <span style={{ display: "inline-block", transform: `scale(${0.85 + 0.15 * pop})`, fontFamily, fontWeight: 900, fontSize: 84, color: "#ffffff", textShadow: "0 5px 14px rgba(0,0,0,0.45), 0 2px 0 rgba(0,0,0,0.35)" }}>
+        {c.text.replace(/[,.…?]/g, "")}
+      </span>
+    </div>
+  );
+};
+
+export const CoinToss: React.FC<{ withAudio: boolean }> = ({ withAudio }) => {
+  const g = useCurrentFrame();
+  const shot = SHOTS.find((s) => g >= s.from && g < s.to) ?? SHOTS[SHOTS.length - 1];
+  const f = g - shot.from;
+  const camS = sampleCamera(shot.cam, f);
+  // camera punch on each cut (+snap shake for 3 frames)
+  const punch = 1 - 0.06 * (1 - easeOut(clamp(f / 6)));
+  const shake = shot.from === 261 && g >= fr(EV.snap) && g < fr(EV.snap) + 3 ? 0.03 : 0;
+  const cam = {
+    pos: [camS.target[0] + (camS.pos[0] - camS.target[0]) * punch + shake, camS.target[1] + (camS.pos[1] - camS.target[1]) * punch + shake * 0.6, camS.target[2] + (camS.pos[2] - camS.target[2]) * punch] as Vec3,
+    target: camS.target,
+    fov: camS.fov,
+    shot: camS.shot,
+  };
+  return (
+    <AbsoluteFill style={{ background: "#f2a84e" }}>
+      <Stage cam={cam} realistic>
+        <World shot={shot} f={f} g={g} cam={cam} />
+      </Stage>
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(255,240,215,0.0) 40%, rgba(120,60,10,0.28) 100%)" }} />
+      {/* animated film grain (seed changes each frame) */}
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: 0.09, mixBlendMode: "overlay", pointerEvents: "none" }}>
+        <filter id="grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={g % 97} stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#grain)" />
+      </svg>
+      <Overlays shot={shot} g={g} cam={cam} />
+      <Captions g={g} />
+      {withAudio ? <Audio src={staticFile("coin-toss/mix.wav")} /> : null}
+    </AbsoluteFill>
+  );
+};

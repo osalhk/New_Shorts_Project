@@ -1,0 +1,72 @@
+# New Shorts Project — instructions for Claude
+
+This repo is the home for every YouTube Short / Reel we make. Each short lives in its own numbered,
+self-contained folder (`NN-slug/`), and the knowledge from each one feeds the next.
+
+## Repo layout
+
+```
+New_Shorts_Project/
+├── CLAUDE.md              ← this file (rules + learning protocol)
+├── LEARNINGS.md           ← cross-short learnings, distilled. READ FIRST before planning any short.
+├── README.md              ← human overview + index of shorts
+├── playbook/              ← how-to guides (pipeline, rendering, machine)
+├── templates/             ← plan.md / retro.md / short README skeletons
+├── .claude/skills/        ← project skills (remotion-*, short-form-video, caption-animation, …)
+└── NN-slug/               ← one short = one self-contained Remotion project
+    ├── README.md          ← status, how to run, compositions, asset locations
+    ├── LEARNINGS.md       ← this short's journal + retro (append-only while working)
+    ├── docs/              ← plans, research, journey; docs/archive/ = superseded versions
+    ├── src/               ← Remotion/React/three code (Root.tsx registers this short's compositions)
+    ├── scripts/           ← audio/TTS/timeline/mix/asset pipelines for this short
+    ├── public/            ← audio, fonts, assets (staticFile root)
+    └── package.json, remotion.config.ts, tsconfig.json, .env.example
+```
+
+## Starting a new short
+
+1. Read `LEARNINGS.md` and the `playbook/` guides. Skim the newest `NN-*/LEARNINGS.md`.
+2. Create `NN-slug/` with the next number (`02-…`, `03-…`). Bootstrap it by copying the reusable
+   skeleton from the most recent short: `package.json`, `remotion.config.ts`, `tsconfig.json`,
+   `.gitignore`, `.env.example`, `src/index.ts`, `src/lib/`, `src/overlay/`, `src/three/`,
+   and the audio pipeline in `scripts/coin/` (rename to `scripts/audio/`). Do not import across short
+   folders — each short must build and render on its own.
+3. Copy `templates/plan.md` → `NN-slug/docs/plan.md` and `templates/short-README.md` → `NN-slug/README.md`.
+   Plan before building; ask the user about tone, length, voice and style when unclear.
+4. Add the short to the index table in `README.md`.
+
+## Learning protocol (mandatory)
+
+The goal is that every short is better than the last. Capture learnings **while working**, not only at the end.
+
+- **During work:** append to `NN-slug/LEARNINGS.md` (Journal section) whenever any of these happen:
+  - the user gives feedback, approves or rejects something (quote their words, then the change made);
+  - a bug / dead end costs real time (symptom → root cause → fix);
+  - a number is found by measurement (render speed, VRAM limit, timing, loudness, framing values);
+  - a tool/API behaves unexpectedly (limits, ignored params, workarounds).
+  Format: `- YYYY-MM-DD — <area> — <what happened> → <what we do now>`.
+- **When a short ships (or a version is approved):** fill the Retro section of `NN-slug/LEARNINGS.md`
+  using `templates/retro.md`, then **promote** anything that generalises into the root `LEARNINGS.md`
+  (edit/merge existing entries rather than duplicating; delete entries proven wrong). Update the
+  relevant `playbook/` guide if a procedure changed.
+- Keep root `LEARNINGS.md` short and actionable: rules with a one-line *why* and the short they came from.
+- Never write secrets (API keys) into any learnings or docs.
+
+## Standing rules (from user feedback so far)
+
+- One continuous scene, eased camera glides, no hard-cut montage; the viewer must always understand the space.
+- Show the mechanism directly (slow-mo, side-by-side), don't imply it with abstract overlays.
+- Tone: curious / mysterious / serious — never comedic SFX or music.
+- Narration is voice-over (ElevenLabs v3, Callum preferred); characters *present* the action — no lip-sync.
+- Audio sync from measured timestamps only; one source of truth (`script.ts` → `timeline.json`).
+- Voice alone is flat: always layer ambience + music + action SFX; give the ending a complete line + music outro.
+- 9:16, 1080×1920, 30 fps, ~35–41 s is fine.
+- Commit and push to GitHub at meaningful milestones (the user moves between laptops via this repo).
+
+## Practicalities
+
+- Secrets: `ELEVENLABS_API_KEY` in each short's gitignored `.env` (see `.env.example`). Never commit or echo it.
+- Run a short: `cd NN-slug && npm install && npx remotion studio` / `npx remotion render <Comp> out/<name>.mp4`.
+- GPU rendering setup and limits: see `playbook/rendering.md`.
+- Large/regenerable files (renders, bundles, raw downloads) stay out of git; keep `public/` assets
+  needed to render in git (single files must be < 100 MB).
