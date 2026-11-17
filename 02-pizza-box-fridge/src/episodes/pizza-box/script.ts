@@ -75,12 +75,15 @@ export const CUES: Cue[] = [
   { name: "sides", word: "sides", lead: 3, sfx: "fold" },
   { name: "walls", word: "walls", sfx: "crease" },
   // B8 tuck
-  { name: "tuck", word: "tuck", lead: 3, sfx: "tuck" },
-  { name: "tucked", word: "over", at: "end", offset: -0.05 },
+  { name: "tuck", word: "tuck", lead: 3 },
+  // the click lands when the tab actually tucks in (end of "over"), not when the word starts
+  { name: "tucked", word: "over", at: "end", offset: -0.1, sfx: "tuck" },
   // B9 fridge payoff
   // fridge stays open from the hook: Rafi turns back to it
   { name: "open", word: "and", occ: 2, offset: -0.2, sfx: "whoosh" },
-  { name: "slide", word: "slides", lead: 4, sfx: "slide" },
+  { name: "slide", word: "slides", lead: 4 },
+  // slide sound when the wedge actually enters the shelf gap
+  { name: "slideIn", word: "in", occ: 4, lead: 4, sfx: "slide" },
   { name: "inside", word: "in", occ: 4, at: "end", offset: 0.05 },
   // B10 resolve + loop
   { name: "same", word: "same" },

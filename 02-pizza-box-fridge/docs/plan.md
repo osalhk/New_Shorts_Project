@@ -33,4 +33,4 @@
 
 ## Milestones
 1. ✅ Script + voice take + audio mix — approved 2026-11-17 (Liam)
-2. Blocking preview (camera + box rig, half-res)  3. Look/animation polish  4. Final render + .srt
+2. ✅ Blocking preview (camera + box rig, half-res) — rendered 2026-11-18, awaiting feedback  3. Look/animation polish  4. Final render + .srt

@@ -1,7 +1,7 @@
 # 02-pizza-box-fridge — "Make the box shrink"
 
 Pizza box won't fit in the fridge → tear the lid into 4 plates, fold the base into a small wedge that slides in.
-**Status:** milestone 1 ✅ audio approved (Liam, `mix-preview.mp3`); milestone 2 — blocking preview. **Spec:** 1080×1920, 30 fps, ~24.5 s (Liam), ElevenLabs v3.
+**Status:** milestone 1 ✅ audio approved (Liam, `mix-preview.mp3`); milestone 2 — blocking preview rendered (`out/pizza-box-blocking-half.mp4`), awaiting feedback. **Spec:** 1080×1920, 30 fps, ~24.5 s (Liam), ElevenLabs v3.
 
 ## Audio pipeline
 ```bash
@@ -11,3 +11,11 @@ npx tsx scripts/audio/gen-sfx.ts                   # SFX + music (skips existing
 npx tsx scripts/audio/mix.ts && npx tsx scripts/audio/check-sync.ts
 ```
 Docs: `docs/reference-analysis.md`, `docs/plan.md`. Preview: `public/pizza-box/mix-preview.mp3`.
+
+## Picture
+```bash
+npx remotion studio                                   # PizzaBox (with audio), PizzaBoxDebug (frame/word overlay)
+npx remotion render PizzaBox out/pizza-box-blocking-half.mp4 --scale=0.5 --concurrency=1
+```
+Code: `src/episodes/pizza-box/` — `layout.ts` (set + cue frames), `beats.ts` (all motion, keyed to timeline cues),
+`BoxRig.tsx` (hinged box panels, lid quadrants, slices), `Kitchen.tsx`, `PizzaBox.tsx` (camera path, overlays, captions).

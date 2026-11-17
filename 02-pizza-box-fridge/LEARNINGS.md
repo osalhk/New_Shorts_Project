@@ -13,6 +13,14 @@
 - 2026-11-17 — mix — transient-heavy foley loses ~0.8 LU in the limiter → mix.ts now iterates makeup gain until −14 LUFS (±0.3).
 - 2026-11-17 — elevenlabs — concurrency limit is now **3** (was 4): run at most 2–3 requests at once.
 - 2026-11-17 — user — approved `mix-liam.mp3` ("use this voice") and: "you want to choose appropriate voices instead of asking from me" → Claude picks the voice from the content type and goes straight to the next milestone; offer alternates only if the user rejects the pick.
+- 2026-11-18 — cues — SFX on the *start* of "tuck"/"slides" fired before the motion it belongs to → put the click on the word that ends the action (`over` end, `in`), keep the start word as a motion cue without sfx.
+- 2026-11-18 — rig — box = hinged panel tree (group per hinge, rotation = fold progress) reads as a real fold; the wedge layout (A floor, side flaps, W→F→T chain, gussets riding W/F/T) gives a 0.28×0.14 footprint = ¼ of the 0.4² box, matching the narration.
+- 2026-11-18 — staging — Rafi standing square in front of the fridge blocked every fridge shot (frames were all shirt) → stand beside the opening (fridge-local x −0.52), camera ~30° off the fridge normal. An open fridge door swings into front cameras: open it ~140° (edge-on) and pull the camera back *before* it closes.
+- 2026-11-18 — staging — counter depth 1.1 m with the lid/plates zone in FRONT of the base (not beside it): 9:16 frames depth (vertical) much better than width.
+- 2026-11-18 — workflow — `npx remotion bundle` once + `remotion still build … --scale=0.4` for ~10 key frames + contact sheet = fast framing loop before any full render.
+- 2026-11-18 — bug — custom ease `(x) => x*x` passed to `p()` isn't clamped: before the window (x<0) it squares to a huge value → fridge door snapped shut at 0.7 s. Always `clamp(x)` inside custom eases.
+- 2026-11-18 — render — half-res at `--concurrency=2` gave split/duplicated tiles on 3 frames (2 GB MX550); `--concurrency=1` clean, 734 frames half-res ≈ 1 m 50 s.
+- 2026-11-18 — camera — glides between distant keys (fridge ↔ counter) cut through the walking character; add a wide midpoint key (dist ~3.6, el ~30) that frames him carrying the box.
 
 ## Retro
 - (fill when approved)
