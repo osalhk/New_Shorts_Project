@@ -1,5 +1,4 @@
 import React from "react";
-import * as THREE from "three";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { clamp, easeOut, easeOutBack, sampleOrbit, type OrbitKey } from "../../lib/anim";
 import { sampleCharacter } from "../../lib/rig";
@@ -8,7 +7,18 @@ import { fontFamily } from "../../overlay/fonts";
 import { project } from "../../shorts/ShortEpisode";
 import { Character } from "../../three/Character";
 import { Stage } from "../../three/Stage";
-import { Base, Lid, Slice } from "./BoxRig";
+import { Base, Glow, Lid, Slice } from "./BoxRig";
+
+/** 12 edges of the full 0.4 box (centred) for the "same pizza" ghost */
+const GH = [0.2, (0.045 + 0.006) / 2, 0.2];
+const GHOST_EDGES: [Vec3, Vec3][] = (() => {
+  const out: [Vec3, Vec3][] = [];
+  const c = (sx: number, sy: number, sz: number): Vec3 => [sx * GH[0], sy * GH[1], sz * GH[2]];
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    out.push([c(-1, a, b), c(1, a, b)], [c(a, -1, b), c(a, 1, b)], [c(a, b, -1), c(a, b, 1)]);
+  }
+  return out;
+})();
 import { GHOST_O, T_ARR, T_FR, T_PICK, baseState, basePose, doorAt, handsAt, lidPose, lidState, rafiAt, slicePose } from "./beats";
 import { Kitchen } from "./Kitchen";
 import { BASE_SPOT, BG, F, FPS, FRAMES, LID_SPOT, SLOT, THICK, WALL_H, fridgeToWorld } from "./layout";
@@ -135,7 +145,7 @@ const World: React.FC<{ g: number; cam: { pos: Vec3; target: Vec3; fov: number }
         id="rafi"
         state={rafi}
         cameraPos={cam.pos}
-        reach={{ L: { a: hands.L, b: hands.L, u: 0 }, R: { a: hands.R, b: hands.R, u: 0 } }}
+        reach={{ L: hands.L, R: hands.R }}
       />
       {/* base tray (+ stacked slices ride along via world poses) */}
       <group position={bp.pos} rotation={[0, bp.yaw, 0]}>
@@ -157,10 +167,9 @@ const World: React.FC<{ g: number; cam: { pos: Vec3; target: Vec3; fov: number }
             <boxGeometry args={[0.4, WALL_H + THICK, 0.4]} />
             <meshBasicMaterial color="#ffc531" transparent opacity={0.16 * ghost} depthWrite={false} />
           </mesh>
-          <lineSegments>
-            <edgesGeometry args={[new THREE.BoxGeometry(0.4, WALL_H + THICK, 0.4)]} />
-            <lineBasicMaterial color="#ffb300" transparent opacity={ghost} />
-          </lineSegments>
+          {GHOST_EDGES.map(([a, b], k) => (
+            <Glow key={k} a={a} b={b} o={ghost} w={0.008} />
+          ))}
         </group>
       ) : null}
       {void ghostC}

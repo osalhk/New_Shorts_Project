@@ -21,6 +21,17 @@
 - 2026-11-18 — bug — custom ease `(x) => x*x` passed to `p()` isn't clamped: before the window (x<0) it squares to a huge value → fridge door snapped shut at 0.7 s. Always `clamp(x)` inside custom eases.
 - 2026-11-18 — render — half-res at `--concurrency=2` gave split/duplicated tiles on 3 frames (2 GB MX550); `--concurrency=1` clean, 734 frames half-res ≈ 1 m 50 s.
 - 2026-11-18 — camera — glides between distant keys (fridge ↔ counter) cut through the walking character; add a wide midpoint key (dist ~3.6, el ~30) that frames him carrying the box.
+- 2026-11-18 — user — approved the blocking preview ("yes") → polish: Rafi's hands drive the reachable folds (tear, side flaps, tuck), thick gold ghost outline, full-res render + .srt.
 
-## Retro
-- (fill when approved)
+## Retro — v1 (Liam, blocking approved → polish + full render), 2026-11-18
+
+- **What the user approved / praised** (quotes): Liam mix — "use this voice"; blocking preview — "yes".
+- **What the user rejected** (quotes → what changed): being asked to pick a voice — "you want to choose appropriate voices instead of asking from me" → Claude now chooses the voice from the content type (CLAUDE.md standing rule).
+- **What cost the most time** (symptom → root cause → fix):
+  - fridge shots all shirt/white → Rafi stood between camera and fridge, door swung into camera → stand beside the opening, door ~140°, camera ~30° off the fridge normal, pull back before the door closes.
+  - door snapped shut at 0.7 s → unclamped custom ease `x*x` → clamp inside eases.
+  - split/doubled frames → `--concurrency=2` on 2 GB VRAM → `--concurrency=1`.
+- **Measured numbers worth keeping:** take 23 s + 1.5 s outro = 24.5 s (734 f); mix −14.3 LUFS / −1.6 dBTP; half-res render ≈ 1 m 50 s (concurrency 1); stills at `--scale=0.4` ≈ 3–4 s each.
+- **Reusable code produced:** `src/episodes/pizza-box/BoxRig.tsx` (hinged-panel tree: Board/Wall/Glow + fold chains), `beats.ts` pattern (all motion = pure functions of frame keyed to `F(cue)`), `scripts/audio/srt.ts` (SRT from timeline pages).
+- **Do differently next time:** pick the voice without asking; do a stills contact-sheet pass on hook + payoff framing before writing all the beats; design character reach (counter depth vs arm length) at layout time.
+- **Promoted to root LEARNINGS.md:** 6, 6b (earlier), 13b, 16b, 17b, 20.

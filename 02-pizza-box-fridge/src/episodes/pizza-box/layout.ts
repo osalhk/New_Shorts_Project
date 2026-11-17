@@ -37,7 +37,8 @@ export const BASE_SPOT: Vec3 = [0, COUNTER.top, -0.08];
 export const LID_SPOT: Vec3 = [0, COUNTER.top, 0.43];
 
 /* ---- Rafi ---- */
-export const RAFI_COUNTER: Vec3 = [0, 0, -0.78];
+/** close enough to reach the base's folds (counter back edge z −0.36) */
+export const RAFI_COUNTER: Vec3 = [0, 0, -0.62];
 /** at the fridge Rafi stands beside the opening (left of it, door hinges right) so cameras see past him */
 export const RAFI_FRIDGE: Vec3 = fridgeToWorld([-0.52, 0, 0.6]);
 export const RAFI_FRIDGE_FACE = Math.atan2(SLOT[0] - RAFI_FRIDGE[0], SLOT[2] - RAFI_FRIDGE[2]);

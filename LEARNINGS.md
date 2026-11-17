@@ -22,13 +22,18 @@ Update by merging/editing, not appending duplicates. Per-short detail lives in `
 
 ## Camera & picture
 13. **9:16 is narrow** — horizontal FOV ≈ 56% of vertical; pull back / go more frontal than intuition says. (01)
+13b. **Lay out for 9:16 depth, not width:** put the second work zone in front of/behind the first (vertical in frame), not beside it; check that nothing (character, open doors) sits between camera and subject at every key, and route long glides through a wide midpoint key instead of through a character. (02)
 14. **Hands read badly end-on** — shoot from the thumb side, slightly above. (01)
 15. **Check camera elevation against the physics** the story claims (a low camera showed the silver underside of a "gold-always-up" wobble). (01)
 16. **Automate continuity checks** for per-frame jumps of pose/prop/wrist (`check-continuity.ts`). (01)
 
 ## Rendering
+16b. **Physical props = hinged panel trees** (one group per hinge, rotation = fold progress, children ride along); motion as pure functions of frame keyed to timeline cues; clamp inside every custom ease. (02)
 17. GPU: Chrome for Testing + `--gl=angle` + forced NVIDIA EGL vendor (user not in render/video groups) → ~3.9× faster. Latency-bound: more concurrency doesn't help. (01)
+
+17b. **2 GB VRAM: always `--concurrency=1`** for 3D (concurrency 2 produced split/duplicated tiles even at half-res). Framing loop: `remotion bundle` once → `remotion still build … --scale=0.4` on ~10 key frames → contact sheet. (02)
 
 ## Process
 18. Split planning by discipline (script/retention, camera/staging, audio sync) with separate agents, then merge — the merge surfaces conflicts early. (01)
 19. Keep the previous approved version archived before a big rework; work in milestones with user approval at each. (01)
+20. **Put each SFX on the word that *ends* its action** ("…over" for a tuck click, "in" for a slide), not the word that starts it; keep the start word as a motion-only cue. (02)

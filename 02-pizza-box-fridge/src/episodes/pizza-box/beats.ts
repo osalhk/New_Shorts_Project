@@ -182,14 +182,54 @@ export const slicePose = (i: number, g: number): SP => {
 /* Fridge door + Rafi hands                                             */
 /* ------------------------------------------------------------------ */
 export const doorAt = (g: number) => 1 - p(g, F("space") - 14, F("space"), (x) => clamp(x) * clamp(x));
-/** hands on the box while carrying / placing / sliding; null = relaxed */
-export const handsAt = (g: number): { L: Vec3 | null; R: Vec3 | null } => {
+type Hand = { a: Vec3 | null; b: Vec3 | null; u: number };
+const REST: Hand = { a: null, b: null, u: 0 };
+/** blend weight for a hand job over [a,b] with `r` frames of ease in/out */
+const win = (g: number, a: number, b: number, r = 6) => clamp((g - a) / r) * clamp((b - g) / r);
+/** (z,y) direction of a panel that started pointing −z and has been rotated up by angle t */
+const dzy = (t: number): [number, number] => [-Math.cos(t), Math.sin(t)];
+/** base-local point on the moving edge of each fold (where a hand would push) */
+const sideEdge = (side: 1 | -1, u: number): Vec3 => {
+  const th = side * (Math.PI / 2) * u; // rot z
+  const x = side * 0.06, y = THICK;
+  return [side * 0.14 + x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th) + 0.03, 0.13];
+};
+export const flapEdge = (bs: BaseState): Vec3 => {
+  const a = (Math.PI / 2) * bs.wall, b = (Math.PI / 2) * bs.flap;
+  const [z1, y1] = dzy(a), [z2, y2] = dzy(a + b);
+  return [0, 0.06 * y1 + 0.14 * y2 + 0.03, 0.06 + 0.06 * z1 + 0.14 * z2];
+};
+/** hands: on the box while carrying, on the moving edge while folding, relaxed otherwise */
+export const handsAt = (g: number): { L: Hand; R: Hand } => {
   const holding = g < T_PLACED + 2 || (g >= T_PICK && g < T_IN1 + 4);
-  if (!holding) return { L: null, R: null };
   const bp = basePose(g);
-  const folded = g >= T_PICK;
-  const hx = folded ? 0.16 : 0.22, hz = folded ? 0.13 : 0, hy = folded ? 0.04 : 0.03;
-  return { L: baseToWorld(bp, [hx, hy, hz]), R: baseToWorld(bp, [-hx, hy, hz]) };
+  if (holding) {
+    const folded = g >= T_PICK;
+    const hx = folded ? 0.16 : 0.22, hz = folded ? 0.13 : 0, hy = folded ? 0.04 : 0.03;
+    const L = baseToWorld(bp, [hx, hy, hz]), R = baseToWorld(bp, [-hx, hy, hz]);
+    return { L: { a: L, b: L, u: 0 }, R: { a: R, b: R, u: 0 } };
+  }
+  const bs = baseState(g);
+  const job = (pt: Vec3 | null, w: number): Hand => (pt && w > 0 ? { a: null, b: pt, u: w } : REST);
+  // R hand (world −x side): lifts the lid edge while it tears; tucks the flap
+  let R = REST, L = REST;
+  const wTear = win(g, T_OPEN0 - 8, T_OPEN1 - 4);
+  if (wTear > 0) {
+    const lp = lidPose(g);
+    const e = new THREE.Vector3(-0.12, 0, -0.2).applyQuaternion(lp.quat);
+    R = job([lp.pos[0] + e.x, lp.pos[1] + e.y + 0.02, lp.pos[2] + e.z], wTear);
+    L = job(baseToWorld(bp, [0.21, 0.05, -0.05]), wTear); // hold the base down
+  }
+  const wSL = win(g, sd - 10, sd + 14), wSR = win(g, sd2 - 10, sd2 + 14);
+  if (wSL > 0) R = job(baseToWorld(bp, sideEdge(-1, bs.sideL)), wSL);
+  if (wSR > 0) L = job(baseToWorld(bp, sideEdge(1, bs.sideR)), wSR);
+  const wTk = win(g, tk - 6, tkd + 2);
+  if (wTk > 0) {
+    // hold the two side walls (hands on the flap hid the fold from camera)
+    R = job(baseToWorld(bp, add(sideEdge(-1, 1), [-0.03, 0.02, -0.02])), wTk);
+    L = job(baseToWorld(bp, add(sideEdge(1, 1), [0.03, 0.02, -0.02])), wTk);
+  }
+  return { L, R };
 };
 export const GHOST_O = (g: number) => clamp((g - F("same")) / 10) * (1 - clamp((g - (F("space") - 16)) / 8));
 export { T_ARR, T_PICK, T_FR };

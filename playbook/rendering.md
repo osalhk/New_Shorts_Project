@@ -15,7 +15,16 @@ On a machine without NVIDIA, pass `--gl=swangle` (software).
 
 ## Measured numbers (MX550, 2 GB VRAM)
 - Cartoon v2: 0.54 → 2.1 fps with GPU (~3.9×). Latency-bound: extra concurrency/processes don't help.
-- Heavy 3D scenes on a 2 GB GPU: use `--concurrency=1` (higher can overflow VRAM → tiled garbage frames).
+- Heavy 3D scenes on a 2 GB GPU: use `--concurrency=1` (higher can overflow VRAM → tiled garbage frames — seen even at half-res in 02).
+- 02 pizza-box: half-res 734 frames ≈ 1 m 50 s at concurrency 1.
+
+## Framing loop (fast, before any full render)
+```bash
+npx remotion bundle src/index.ts --out-dir build
+for f in 0 30 120 300 600; do npx remotion still build <CompDebug> out/stills/f$f.jpg --frame=$f --scale=0.4; done
+python3 scripts/contact_sheet.py out/sheet.jpg 5 260 out/stills/*.jpg
+```
+Bundled ffmpeg lacks `select`/`fps` filters: extract frames with `npx remotion ffmpeg -i in.mp4 -t 3 -r 4 out/sheet/f%03d.jpg`.
 
 ## Commands
 ```bash
