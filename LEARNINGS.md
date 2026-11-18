@@ -38,6 +38,7 @@ Update by merging/editing, not appending duplicates. Per-short detail lives in `
 
 ## Process
 18. Split planning by discipline (script/retention, camera/staging, audio sync) with separate agents, then merge — the merge surfaces conflicts early. (01)
+18b. **Plan for 3 rounds of animation feedback on character work** unless the `character-hands` skill is followed from the start. In 03 the hands needed v2 → v4 (detail, then attachment and smoothness, then joints and gestures). Show stills of hands at contact and gesture beats early. (03)
 19. Keep the previous approved version archived before a big rework; work in milestones with user approval at each. (01)
 19b. **Camera paths: filter in time too** — eased orbit keys stop dead at each key; a Gaussian over the sampled path (σ ≈ 7 f) keeps glides flowing. Route glides above heads with a mid key, and make the last frame equal frame 0 for a seamless loop. (03)
 19c. **Verify v3 takes with STT** (ElevenLabs scribe_v1) before building on them: it's cheap, and v3 can drop or alter words. **Risers/swells must END on their word** (`place(..., {endAt:true})`). (03)

@@ -26,10 +26,12 @@ New_Shorts_Project/
 ## Starting a new short
 
 1. Read `LEARNINGS.md` and the `playbook/` guides. Skim the newest `NN-*/LEARNINGS.md`.
-2. Create `NN-slug/` with the next number (`02-…`, `03-…`). Bootstrap it by copying the reusable
-   skeleton from the most recent short: `package.json`, `remotion.config.ts`, `tsconfig.json`,
-   `.gitignore`, `.env.example`, `src/index.ts`, `src/lib/`, `src/overlay/`, `src/three/`,
-   and the audio pipeline in `scripts/coin/` (rename to `scripts/audio/`). Do not import across short
+2. Create `NN-slug/` with the next number (`04-…`, `05-…`). Bootstrap it by copying the reusable
+   skeleton from the most recent short (03 is the latest): `package.json`, `remotion.config.ts`, `tsconfig.json`,
+   `.gitignore`, `.env.example`, `src/index.ts`, `src/lib/`, `src/overlay/`, `src/three/` (Stage has `GpuFinish`,
+   Character has `smoothArms`), `src/huhly/`, `src/fable/`, `src/shorts/`, `scripts/audio/` and `scripts/contact_sheet.py`.
+   If the cast touches props or gestures, also copy `hands.ts` + `acting.ts` + `scripts/check-hands.ts` from 03 and follow
+   `.claude/skills/character-hands`. Use `cp -al ../03-*/node_modules` (hard links) to save disk. Do not import across short
    folders — each short must build and render on its own.
 3. Copy `templates/plan.md` → `NN-slug/docs/plan.md` and `templates/short-README.md` → `NN-slug/README.md`.
    Plan before building; ask the user about tone, length and style when unclear. **Choose the voice yourself** (see below) — don't ask.
@@ -60,10 +62,11 @@ The goal is that every short is better than the last. Capture learnings **while 
 - Hands and faces must look attached, smooth and alive (coin-toss is the bar): follow `.claude/skills/character-hands`.
 - Narration is voice-over (ElevenLabs v3); characters *present* the action — no lip-sync.
 - **Pick the voice to fit the content, don't ask the user to choose:** mystery/trick → Callum (husky, `[curious]`); life-hack/kitchen/DIY → Liam (energetic creator, `[casual] [excited] [cheerful]`). Render with your pick; offer alternates only if the user rejects it.
-- Audio sync from measured timestamps only; one source of truth (`script.ts` → `timeline.json`).
+- Audio sync from measured timestamps only; one source of truth (`script.ts` → `timeline.json`). Verify each voice take with ElevenLabs STT before building on it.
 - Voice alone is flat: always layer ambience + music + action SFX; give the ending a complete line + music outro.
-- 9:16, 1080×1920, 30 fps, ~35–41 s is fine.
-- Commit and push to GitHub at meaningful milestones (the user moves between laptops via this repo).
+- 9:16, 1080×1920, 30 fps; 25–41 s has been approved (02 24.5 s, 03 32.2 s, 01 ~41 s).
+- Milestones with user approval: audio mix → blocking preview (half-res) → polish → final full-res + `.srt`. Before each video render: stills contact sheet at every beat, then `check-hands.ts` if hands are animated.
+- Commit and push to GitHub at meaningful milestones (the user moves between laptops via this repo). Renders in `out/` are not in git; tell the user to re-render or copy them.
 
 ## Practicalities
 
