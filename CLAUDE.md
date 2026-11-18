@@ -12,7 +12,7 @@ New_Shorts_Project/
 ├── README.md              ← human overview + index of shorts
 ├── playbook/              ← how-to guides (pipeline, rendering, machine)
 ├── templates/             ← plan.md / retro.md / short README skeletons
-├── .claude/skills/        ← project skills (remotion-*, short-form-video, caption-animation, …)
+├── .claude/skills/        ← project skills (character-hands = our hand/arm recipe; remotion-*, short-form-video, … are generic refs)
 └── NN-slug/               ← one short = one self-contained Remotion project
     ├── README.md          ← status, how to run, compositions, asset locations
     ├── LEARNINGS.md       ← this short's journal + retro (append-only while working)
@@ -57,6 +57,7 @@ The goal is that every short is better than the last. Capture learnings **while 
 - One continuous scene, eased camera glides, no hard-cut montage; the viewer must always understand the space.
 - Show the mechanism directly (slow-mo, side-by-side), don't imply it with abstract overlays.
 - Tone: curious / mysterious / serious — never comedic SFX or music.
+- Hands and faces must look attached, smooth and alive (coin-toss is the bar): follow `.claude/skills/character-hands`.
 - Narration is voice-over (ElevenLabs v3); characters *present* the action — no lip-sync.
 - **Pick the voice to fit the content, don't ask the user to choose:** mystery/trick → Callum (husky, `[curious]`); life-hack/kitchen/DIY → Liam (energetic creator, `[casual] [excited] [cheerful]`). Render with your pick; offer alternates only if the user rejects it.
 - Audio sync from measured timestamps only; one source of truth (`script.ts` → `timeline.json`).

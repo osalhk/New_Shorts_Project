@@ -24,6 +24,8 @@
 - One trick/time clock (τ) per action driving prop, hands and ghosts; remap τ for rewind/slow-mo.
 - Camera keys interpolated in log space for distance/focal length; eased glides; mid keys to steer arcs.
 - Captions/overlays from `timeline.json`. Run `check-continuity.ts`.
+- Characters touching props or gesturing: follow the `character-hands` skill (`.claude/skills/character-hands`). Run `scripts/check-hands.ts` before every preview render.
+- Framing loop: `remotion bundle` once → `remotion still build … --scale=0.4` at each beat → contact sheet → fix → only then a video render.
 
 ## 5. Review & render
 - Half-res preview render → 2 fps contact sheets (`scripts/contact_sheet.py`) → user review.
