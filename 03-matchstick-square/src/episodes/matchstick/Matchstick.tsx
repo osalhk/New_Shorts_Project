@@ -111,7 +111,7 @@ const Captions: React.FC<{ g: number; top: number }> = ({ g, top }) => {
 /* ---------------- detailed hands ---------------- */
 const Hand: React.FC<{ h: SolvedHand; left: boolean; who: Who }> = ({ h, left, who }) => (
   <group position={h.pos} quaternion={h.quat} scale={[HK * (left ? -1 : 1), HK, HK]}>
-    <MacroHand pose={h.pose} who={who} sleeve />
+    <MacroHand pose={h.pose} who={who} sleeve={false} />
   </group>
 );
 const ik = (w: Vec3) => ({ a: w, b: w, u: 0 });
@@ -137,8 +137,8 @@ const World: React.FC<{ g: number; cam: { pos: Vec3; target: Vec3; fov: number }
       <Stool p={[THEO.pos[0], 0, THEO.pos[2]]} s={CS} />
       <Stool p={[NIKO.pos[0], 0, NIKO.pos[2]]} s={CS} />
       {/* Theo reaches with his right hand (the side nearer the camera), Niko with his left */}
-      <Character id="theo" state={T.st} cameraPos={cam.pos} scale={CS} reach={{ L: ik(T.L.wrist), R: ik(T.R.wrist) }} hideHands={{ L: true, R: true }} />
-      <Character id="castNiko" state={N.st} cameraPos={cam.pos} scale={CS} reach={{ L: ik(N.L.wrist), R: ik(N.R.wrist) }} hideHands={{ L: true, R: true }} />
+      <Character id="theo" state={T.st} cameraPos={cam.pos} scale={CS} reach={{ L: ik(T.L.wrist), R: ik(T.R.wrist) }} hideHands={{ L: true, R: true }} smoothArms />
+      <Character id="castNiko" state={N.st} cameraPos={cam.pos} scale={CS} reach={{ L: ik(N.L.wrist), R: ik(N.R.wrist) }} hideHands={{ L: true, R: true }} smoothArms />
       <Hand h={T.L} left who="theo" />
       <Hand h={T.R} left={false} who="theo" />
       <Hand h={N.L} left who="niko" />

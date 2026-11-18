@@ -46,6 +46,8 @@ const TAP: Vec3 = [0.095, MY - W / 2, 0.06];
 
 /** Theo — right hand does the wrong try, both hands shrug / react */
 const tR_REST = rest(THEO, -1), tL_REST = rest(THEO, 1);
+/** fingertips on the table, hand arched, ready to drum */
+const tL_DRUM = local(THEO, [0.2, MY - W / 2 + 0.035, 0.3], { yawOff: -0.4, pitch: -0.35, pose: P.drum });
 const theoPinch = (g: number, closed: number, lift = 0): HandXf =>
   placeTip(add(topMatch(g).pos, [0.0, W / 2 + 0.003 + lift, 0.004]), { yaw: yawTo(THEO.pos, TOP0.pos) - 0.25, pitch: -0.85, roll: -0.15, pose: mixPose(P.pinch, P.pinchClosed, closed) }, false);
 const theoSlideBack = (g: number, lift = 0): HandXf =>
@@ -78,6 +80,9 @@ export const theoHands = (g: number): { L: HandXf; R: HandXf } => {
   );
   const L = track(
     [
+      [F("plus") + 14, tL_REST],
+      [F("plus") + 26, tL_DRUM],
+      [F("grab") - 16, tL_DRUM],
       [F("still"), tL_REST],
       [F("still") + 8, SHRUG(1)],
       [F("back0") - 12, SHRUG(1)],
@@ -89,6 +94,13 @@ export const theoHands = (g: number): { L: HandXf; R: HandXf } => {
     ],
     g,
   );
+  // finger drum roll (pinky → index, ~3.3 Hz) while he's stuck thinking — layered on after smoothing
+  const dw = clamp((g - (F("plus") + 26)) / 8) * clamp((F("grab") - 16 - g) / 8);
+  if (dw > 0) {
+    const ph = (g / 9) * Math.PI * 2;
+    const lift = (o: number) => 0.45 * Math.max(0, Math.sin(ph - o)) ** 2 * dw;
+    L.pose = { ...L.pose, pinky: L.pose.pinky - lift(0), ring: L.pose.ring - lift(0.7), middle: L.pose.middle - lift(1.4), index: L.pose.index - lift(2.1) };
+  }
   return { L, R };
 };
 
@@ -103,21 +115,38 @@ const POINT_C = placeTip(AIM, { yaw: yawTo(NIKO.pos, [0, 0, 0]) + 0.25, pitch: -
 const nikoTouch = (g: number, lift = 0): HandXf =>
   placeTip(add(bottomMatch(g).pos, [0, W / 2 + 0.003 + lift, 0.035]), { yaw: yawTo(NIKO.pos, BOTTOM0.pos) + 0.35, pitch: -0.62, pose: P.touch }, true);
 const TINY = local(NIKO, [0.12, 0.92, 0.45], { yawOff: 1.3, pitch: 1.0, roll: 0.3, pose: P.tiny });
-export const nikoHands = (g: number): { L: HandXf; R: HandXf } => {
+/** fingertip traces the plus a few cm above it, in step with the cyan line (right arm end → past the centre) */
+const traceAt = (u: number): HandXf => {
+  const x = 0.22 - 0.3 * u; // from his side toward the centre (the far arm is out of his reach)
+  return placeTip([x, TOPY + 0.045, 0.02], { yaw: yawTo(NIKO.pos, [x, 0, 0]) + 0.2, pitch: -0.5, pose: P.point }, true);
+};
+/** palm-up offering toward Theo: "go on, try it" */
+const OFFER = local(NIKO, [0.02, 0.72, 0.5], { yawOff: -0.7, pitch: 0.05, roll: Math.PI, pose: P.offer });
+/** hover beside the tiny square, pointing at it without covering it */
+const POINT_SQ = placeTip([0.045, TOPY + 0.03, 0.04], { yaw: yawTo(NIKO.pos, [0, 0, 0]) + 0.35, pitch: -0.35, pose: P.point }, true);
+/** crisp tap bob added after smoothing (a smoothed tap turns into mush): two quick taps on "one" */
+const tapBob = (g: number) => {
   const t = F("one");
+  const bump = (c: number, w: number) => Math.max(0, 1 - Math.abs(g - c) / w);
+  return 0.028 * (1 - bump(t, 3)) * bump(t + 1, 9) + 0.022 * (1 - bump(t + 8, 3)) * bump(t + 8, 7);
+};
+export const nikoHands = (g: number): { L: HandXf; R: HandXf } => {
+  const t = F("one"), pl = F("plus");
   const L = track(
     [
-      [t - 18, nL_REST],
-      [t - 6, nikoTap(0.035)],
+      [t - 20, nL_REST],
+      [t - 6, nikoTap(0.03)],
       [t, nikoTap(0)],
-      [t + 5, nikoTap(0.025)],
-      [t + 9, nikoTap(0)],
-      [t + 14, nikoTap(0.03)],
+      [t + 12, nikoTap(0)],
       [t + 30, ONE],
-      [F("plus") - 6, ONE],
-      [F("plus") + 8, PRESENT],
+      [pl - 12, ONE],
+      [pl - 2, traceAt(0)],
+      [pl + 14, traceAt(1)],
+      [pl + 26, PRESENT],
       [F("square1") + 26, PRESENT],
-      [F("grab") - 6, nL_REST],
+      [F("grab") - 18, OFFER],
+      [F("grab") + 14, OFFER],
+      [F("corner0") + 6, nL_REST],
       [F("look") - 10, nL_REST],
       [F("look") + 10, POINT_C],
       [F("center") - 16, POINT_C],
@@ -126,14 +155,19 @@ export const nikoHands = (g: number): { L: HandXf; R: HandXf } => {
       [F("settle") + 4, (f) => nikoTouch(f)],
       [F("settle") + 14, (f) => nikoTouch(f, 0.035)],
       [F("gap") + 6, nL_REST],
-      [F("nobody") - 4, nL_REST],
-      [F("nobody") + 10, TINY],
+      [F("yours") - 14, nL_REST],
+      [F("yours") - 2, POINT_SQ],
+      [F("yours") + 16, POINT_SQ],
+      [F("nobody") - 2, nL_REST],
+      [F("nobody") + 12, TINY],
       [F("big") + 8, TINY],
-      [F("big") + 24, nL_REST],
+      [F("big") + 26, nL_REST],
     ],
     g,
   );
-  return { L, R: nR_REST };
+  const b = tapBob(g);
+  if (b > 0) { L.pos = [L.pos[0], L.pos[1] + b, L.pos[2]]; if (L.tip) L.tip = [L.tip[0], L.tip[1] + b, L.tip[2]]; }
+  return { L, R: track([[0, nR_REST]], g) };
 };
 
 /* ------------------------------------------------------------------ */

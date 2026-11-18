@@ -205,10 +205,36 @@ type Props = {
   dress?: { headband?: string };
   /** hide the box hands at the end of IK arms (a detailed hand is rendered separately) */
   hideHands?: { L?: boolean; R?: boolean };
+  /** IK arms as one continuous tapered limb: rounded shoulder, elbow and wrist joints + cuff (no box seams) */
+  smoothArms?: boolean;
 };
 export type Reach = { a: Vec3 | null; b: Vec3 | null; u: number };
 const DOWN = new THREE.Vector3(0, -1, 0);
 /** box segment hanging from `a` to `b` (arm parts in IK mode) */
+/** tapered limb from a (radius r0) to b (radius r1) with ball joints at both ends → continuous, seamless */
+const Limb: React.FC<{ a: Vec3; b: Vec3; r0: number; r1: number; c: string }> = ({ a, b, r0, r1, c }) => {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+  const d = B.clone().sub(A);
+  const l = Math.max(0.005, d.length());
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  const mid = A.clone().add(B).multiplyScalar(0.5);
+  return (
+    <>
+      <mesh position={mid} quaternion={q} castShadow receiveShadow>
+        <cylinderGeometry args={[r1, r0, l, 24, 1, true]} />
+        <meshStandardMaterial color={c} roughness={0.8} />
+      </mesh>
+      <mesh position={A} castShadow receiveShadow>
+        <sphereGeometry args={[r0, 24, 16]} />
+        <meshStandardMaterial color={c} roughness={0.8} />
+      </mesh>
+      <mesh position={B} castShadow receiveShadow>
+        <sphereGeometry args={[r1, 24, 16]} />
+        <meshStandardMaterial color={c} roughness={0.8} />
+      </mesh>
+    </>
+  );
+};
 const Seg: React.FC<{ a: Vec3; b: Vec3; w: number; c: string; children?: React.ReactNode }> = ({ a, b, w, c, children }) => {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
   const d = B.clone().sub(A);
@@ -224,7 +250,7 @@ const Seg: React.FC<{ a: Vec3; b: Vec3; w: number; c: string; children?: React.R
   );
 };
 
-export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, propOverride, propHeat = 0, mouthLevel, mouthSeed = 0, reach, dress, hideHands }) => {
+export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, propOverride, propHeat = 0, mouthLevel, mouthSeed = 0, reach, dress, hideHands, smoothArms }) => {
   const look = LOOKS[id];
   const { pose, expr } = state;
   const hipY = hipHeight(pose) - expr.recoil * 0.05;
@@ -308,6 +334,19 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
       const A = tl(rc.a), B = tl(rc.b);
       const T: Vec3 = [A[0] + (B[0] - A[0]) * rc.u, A[1] + (B[1] - A[1]) * rc.u, A[2] + (B[2] - A[2]) * rc.u];
       const k = ik2(S, T, 0.33, 0.34, [side * 0.4, -0.5, -1]);
+      if (smoothArms) {
+        // cuff: a short ring just behind the wrist, along the forearm
+        const fe = new THREE.Vector3(...k.t).sub(new THREE.Vector3(...k.e)).normalize();
+        const cuffA: Vec3 = [k.t[0] - fe.x * 0.07, k.t[1] - fe.y * 0.07, k.t[2] - fe.z * 0.07];
+        const cuffB: Vec3 = [k.t[0] - fe.x * 0.015, k.t[1] - fe.y * 0.015, k.t[2] - fe.z * 0.015];
+        return (
+          <group>
+            <Limb a={S} b={k.e} r0={0.088} r1={0.07} c={look.shirt} />
+            <Limb a={k.e} b={cuffA} r0={0.07} r1={0.06} c={look.shirt} />
+            <Limb a={cuffA} b={cuffB} r0={0.064} r1={0.062} c={look.inner ?? look.trim ?? look.shirt} />
+          </group>
+        );
+      }
       return (
         <group>
           <Seg a={S} b={k.e} w={0.16} c={look.shirt} />

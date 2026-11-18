@@ -37,6 +37,10 @@ export const P = {
   tiny: { index: 0.42, middle: 0.95, ring: 1.0, pinky: 1.0, thumb: 1.15, thumbLift: 0.3 } as FingerPose,
   /** open, slightly cupped palm for presenting / shrugging */
   open: { index: 0.08, middle: 0.1, ring: 0.14, pinky: 0.18, thumb: 0.1, thumbLift: -0.1, spread: 0.08 } as FingerPose,
+  /** palm-up offering ("go on, try it") */
+  offer: { index: 0.18, middle: 0.22, ring: 0.28, pinky: 0.34, thumb: 0.15, thumbLift: -0.05, spread: 0.06 } as FingerPose,
+  /** fingertips resting on the table, drumming base */
+  drum: { index: 0.45, middle: 0.5, ring: 0.55, pinky: 0.6, thumb: 0.45, thumbLift: 0.05 } as FingerPose,
   /** loose curl touching the chin */
   chin: { index: 0.55, middle: 0.85, ring: 0.95, pinky: 1.0, thumb: 0.5, thumbLift: 0.1 } as FingerPose,
 };
@@ -119,25 +123,46 @@ const rawTrack = (keys: HKey[], g: number): HandXf => {
  * Velocity stays continuous through every key (humans don't stop dead at each pose), it is a pure
  * function of the frame (deterministic for Remotion), and holds still hold.
  */
-export const track = (keys: HKey[], g: number, sigma = 5.5): HandXf => {
+/** per-finger timing: the thumb leads, the index follows, the rest trail a frame or two each (fingers never move in unison) */
+const STAGGER: Record<string, number> = { thumb: -1, thumbLift: -1, index: 0, middle: 1.5, ring: 3, pinky: 4.5, spread: 1 };
+export const track = (keys: HKey[], g: number, sigma = 6.5, life = 1): HandXf => {
   const R = Math.ceil(sigma * 2.5);
+  const cache = new Map<number, HandXf>();
+  const at = (f: number) => {
+    let x = cache.get(f);
+    if (!x) { x = rawTrack(keys, f); cache.set(f, x); }
+    return x;
+  };
   let wsum = 0;
   const acc = { p: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, t: [0, 0, 0], tw: 0, tn: 0 };
   const pose: Record<string, number> = {};
-  const c = rawTrack(keys, g);
+  const c = at(g);
   for (let k = -R; k <= R; k++) {
     const w = Math.exp(-(k * k) / (2 * sigma * sigma));
-    const x = rawTrack(keys, g + k);
+    const x = at(g + k);
     wsum += w;
     for (let i = 0; i < 3; i++) acc.p[i] += x.pos[i] * w;
     acc.yaw += angLerp(c.yaw, x.yaw, 1) * w;
     acc.pitch += x.pitch * w;
     acc.roll += angLerp(c.roll, x.roll, 1) * w;
-    for (const [n, v] of Object.entries(x.pose)) pose[n] = (pose[n] ?? 0) + (v ?? 0) * w;
     acc.tw += (x.tipW ?? 0) * w;
     if (x.tip) { for (let i = 0; i < 3; i++) acc.t[i] += x.tip[i] * w; acc.tn += w; }
+    // fingers: staggered in time (integer-frame lerp of the cached samples)
+    for (const n of Object.keys(STAGGER)) {
+      const d = STAGGER[n], f0 = Math.floor(g + k - d), u = g + k - d - f0;
+      const v0 = (at(f0).pose as Record<string, number | undefined>)[n] ?? 0, v1 = (at(f0 + 1).pose as Record<string, number | undefined>)[n] ?? 0;
+      pose[n] = (pose[n] ?? 0) + (v0 + (v1 - v0) * u) * w;
+    }
   }
   for (const n of Object.keys(pose)) pose[n] /= wsum;
+  // living fingers: tiny independent curl drift (never frozen), damped while touching something
+  const still = 1 - 0.7 * (acc.tw / wsum);
+  const T = g / 30;
+  pose.index += life * still * 0.035 * Math.sin(T * 1.7 + 0.3);
+  pose.middle += life * still * 0.04 * Math.sin(T * 1.3 + 1.1);
+  pose.ring += life * still * 0.045 * Math.sin(T * 1.1 + 2.0);
+  pose.pinky += life * still * 0.05 * Math.sin(T * 0.9 + 2.9);
+  pose.thumb += life * still * 0.03 * Math.sin(T * 1.5 + 4.0);
   return {
     pos: [acc.p[0] / wsum, acc.p[1] / wsum, acc.p[2] / wsum],
     yaw: acc.yaw / wsum,
