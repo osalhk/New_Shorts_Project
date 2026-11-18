@@ -30,8 +30,8 @@ export const TOP0: MatchPose = { pos: [0, MY, -W / 2 - LM / 2], yaw: Math.PI / 2
 export const BOTTOM0: MatchPose = { pos: [0, MY, -W / 2 + LM / 2], yaw: -Math.PI / 2 };
 /** after the move: slid down by exactly one width → the centre cell is an empty W×W square */
 export const BOTTOM1: MatchPose = { pos: [0, MY, W / 2 + LM / 2], yaw: -Math.PI / 2 };
-/** the wrong try: top match laid against the right arm's outer end (an "L" = corner of a big square) */
-export const CORNER: MatchPose = { pos: [W / 2 + LM + W / 2, MY, -W / 2 - LM / 2], yaw: Math.PI / 2 };
+/** the wrong try: top match laid against the LEFT arm's outer end (Theo's side, within his reach) → an "L" */
+export const CORNER: MatchPose = { pos: [-(W / 2 + LM + W / 2), MY, -W / 2 - LM / 2], yaw: Math.PI / 2 };
 
 /* ---- cast (seated, scaled so heads don't dwarf the puzzle) ---- */
 export const CS = 0.7;

@@ -34,7 +34,7 @@ export const SKINS: Record<Who, Skin> = {
   /** Mira's garden glove (canvas tan), plum sleeve */
   glove: { skin: "#c9a26b", shade: "#a8834f", nail: "#c9a26b", sleeve: "#6d3a73", cuff: "#b88a50" },
   rafi: { skin: "#c98e64", shade: "#b07650", nail: "#e8c2ae" },
-  theo: { skin: "#d89e78", shade: "#bd845f", nail: "#ecc6b0" },
+  theo: { skin: "#d89e78", shade: "#bd845f", nail: "#ecc6b0", sleeve: "#e2a93b", cuff: "#f2c86a" },
 };
 /** wrist position in hand-local units (where the forearm meets the heel of the palm) */
 export const WRIST_LOCAL: [number, number, number] = [0, 0, 0.85];

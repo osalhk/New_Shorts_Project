@@ -1,7 +1,6 @@
 import { clamp, easeInOut, easeOut, lerp3 } from "../../lib/anim";
 import type { Vec3 } from "../../lib/types";
-import { mixPose } from "../../huhly/MacroHand";
-import { HK, local, P, placeTip, track, yawTo, type HandXf } from "./hands";
+import { HK, local, mixPose, P, placeTip, track, yawTo, type HandXf } from "./hands";
 import { BOTTOM0, BOTTOM1, CORNER, F, MY, NIKO, THEO, TOP0, W, type MatchPose } from "./layout";
 
 /** eased progress of frame g through [a,b] (clamped) */
@@ -102,7 +101,7 @@ const PRESENT = local(NIKO, [0.1, 0.69, 0.48], { yawOff: -0.35, pitch: -0.1, rol
 const AIM: Vec3 = [0.07, TOPY + 0.05, 0.07];
 const POINT_C = placeTip(AIM, { yaw: yawTo(NIKO.pos, [0, 0, 0]) + 0.25, pitch: -0.55, pose: P.point }, true);
 const nikoTouch = (g: number, lift = 0): HandXf =>
-  placeTip(add(bottomMatch(g).pos, [0, W / 2 + 0.003 + lift, 0.055]), { yaw: yawTo(NIKO.pos, BOTTOM0.pos) + 0.35, pitch: -0.62, pose: P.touch }, true);
+  placeTip(add(bottomMatch(g).pos, [0, W / 2 + 0.003 + lift, 0.035]), { yaw: yawTo(NIKO.pos, BOTTOM0.pos) + 0.35, pitch: -0.62, pose: P.touch }, true);
 const TINY = local(NIKO, [0.12, 0.92, 0.45], { yawOff: 1.3, pitch: 1.0, roll: 0.3, pose: P.tiny });
 export const nikoHands = (g: number): { L: HandXf; R: HandXf } => {
   const t = F("one");

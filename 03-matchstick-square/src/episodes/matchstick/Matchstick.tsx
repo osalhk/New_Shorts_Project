@@ -1,14 +1,14 @@
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { clamp, easeOut, easeOutBack, sampleOrbit, type OrbitKey } from "../../lib/anim";
-import { sampleCharacter } from "../../lib/rig";
-import type { CharKey, Vec3 } from "../../lib/types";
+import type { Vec3 } from "../../lib/types";
 import { fontFamily } from "../../overlay/fonts";
 import { project } from "../../shorts/ShortEpisode";
 import { Character } from "../../three/Character";
 import { Stage } from "../../three/Stage";
-import { bottomMatch, innerGlow, missingDraw, missingO, nikoHands, plusDraw, plusO, targetO, theoHands, tinyEdge, tinyO, topMatch } from "./beats";
-import { HK, handQuat, wristOf, type HandXf } from "./hands";
+import { bottomMatch, innerGlow, missingDraw, missingO, plusDraw, plusO, targetO, tinyEdge, tinyO, topMatch } from "./beats";
+import { HK, type SolvedHand } from "./hands";
+import { actors } from "./acting";
 import { MacroHand, type Who } from "../../huhly/MacroHand";
 import { BG, CS, F, FPS, FRAMES, LEFT0, LM, MY, NIKO, RIGHT0, THEO, TOP, W } from "./layout";
 import { Dashed, Line, Match, Room, Stool } from "./Set";
@@ -29,7 +29,7 @@ const PUZZLE: K0 = { target: [0.0, TOP, -0.01], az: -10, el: 66, dist: 1.05, fov
 /** two-shot: Theo behind, Niko at the right end, puzzle in front — camera from front-left past Niko */
 const TWO: K0 = { target: [0.13, TOP + 0.26, -0.1], az: -9, el: 27, dist: 3.15, fov: 34 };
 /** the L attempt + Theo behind it, so his shrug and face read with the missing sides */
-const CORNERV: K0 = { target: [0.05, TOP + 0.12, -0.22], az: -8, el: 40, dist: 1.6, fov: 34 };
+const CORNERV: K0 = { target: [-0.08, TOP + 0.12, -0.2], az: -4, el: 42, dist: 1.6, fov: 34 };
 const CLOSE: K0 = { target: [0, TOP, 0.012], az: 0, el: 84, dist: 0.36, fov: 32 };
 const K = (f: number, k: K0, over: Partial<OrbitKey> = {}): OrbitKey => ({ ...k, ...over, t: s(f) });
 const CAM: OrbitKey[] = [
@@ -48,8 +48,8 @@ const CAM: OrbitKey[] = [
   // slow push-in to the centre over "look closely at the center"
   K(F("center") + 6, CLOSE, { dist: 0.44 }),
   // follow the slide a little lower so the pulling fingertip enters the bottom of the frame
-  K(F("slide") + 10, CLOSE, { dist: 0.5, target: [0, TOP, 0.045] }),
-  K(F("settle") + 10, CLOSE, { dist: 0.46, target: [0, TOP, 0.035] }),
+  K(F("slide") + 10, CLOSE, { dist: 0.52, target: [0, TOP, 0.06] }),
+  K(F("settle") + 10, CLOSE, { dist: 0.48, target: [0, TOP, 0.045] }),
   K(F("meet") + 10, CLOSE, { dist: 0.34 }),
   K(F("yours") + 2, CLOSE, { dist: 0.4 }),
   // pull back to the two-shot for the payoff line, then settle on the opening framing (loop)
@@ -60,60 +60,18 @@ const CAM: OrbitKey[] = [
   K(FRAMES, PUZZLE, { dist: 1.0, el: 50, target: [0.04, TOP + 0.04, 0.0] }),
 ];
 
-/* ---------------- cast ---------------- */
-const look = (g: number): Vec3 => [0, TOP + 0.02, g < F("look") ? -0.04 : 0];
-const THEO_KEYS: CharKey[] = [
-  { f: 0, x: THEO.pos[0], z: THEO.pos[2], face: THEO.face, pose: "sit", expr: "curious" },
-  { f: F("one") + 4, expr: "intrigued", blend: 10 },
-  { f: F("plus") + 10, expr: "thinking", blend: 12 },
-  { f: F("square1") + 6, expr: "skeptical", blend: 10, nod: 14 },
-  { f: F("grab") - 18, pose: "sitPinch", expr: "curious", blend: 12 },
-  { f: F("corner") - 2, expr: "happy", blend: 8 },
-  { f: F("corner") + 6, pose: "sit", expr: "smug", blend: 10 },
-  { f: F("still") - 2, expr: "surprised", blend: 5 },
-  { f: F("still") + 8, expr: "frustrated", blend: 10 },
-  { f: F("back0") - 10, pose: "sitPinch", expr: "embarrassed", blend: 10 },
-  { f: F("back") + 10, pose: "sit", expr: "thinking", blend: 12 },
-  { f: F("look"), expr: "curious", blend: 14 },
-  { f: F("slide") + 20, expr: "skeptical", blend: 16 },
-  { f: F("gap") - 2, expr: "surprised", blend: 6 },
-  { f: F("meet"), expr: "realization", blend: 10 },
-  { f: F("yours") + 4, expr: "amazed", blend: 8 },
-  { f: F("nobody") + 18, expr: "happy", blend: 12, nod: 22 },
-  { f: F("big") + 10, expr: "embarrassed", blend: 14 },
-];
-const NIKO_KEYS: CharKey[] = [
-  { f: 0, x: NIKO.pos[0], z: NIKO.pos[2], face: NIKO.face, pose: "sitPinch", expr: "intrigued" },
-  { f: F("one") + 18, pose: "sit", blend: 14 },
-  { f: F("plus") - 4, expr: "explaining", blend: 10 },
-  { f: F("plus") + 6, pose: "sitPresent", blend: 12 },
-  { f: F("square1") + 4, expr: "intrigued", blend: 10 },
-  { f: F("grab") - 10, pose: "sit", expr: "smug", blend: 12 },
-  { f: F("corner") + 4, expr: "skeptical", blend: 10 },
-  { f: F("still"), expr: "smug", blend: 8, nod: 16 },
-  { f: F("back") + 6, expr: "intrigued", blend: 12 },
-  { f: F("look") - 6, pose: "sitPinch", expr: "curious", blend: 18 },
-  { f: F("slide"), expr: "thinking", blend: 12 },
-  { f: F("settle") + 10, expr: "intrigued", blend: 12 },
-  { f: F("yours") + 10, pose: "sit", expr: "happy", blend: 12 },
-  { f: F("nobody") - 2, expr: "smug", blend: 10 },
-  { f: F("big") + 2, expr: "intrigued", blend: 10, nod: 18 },
-];
-const NIKO_HEAD: Vec3 = [NIKO.pos[0] - 0.05, 1.12, NIKO.pos[2]];
-const THEO_HEAD: Vec3 = [THEO.pos[0] + 0.03, 1.12, THEO.pos[2] + 0.05];
-const theoGaze = (g: number): Vec3 => {
-  if ((g > F("still") + 6 && g < F("back0") - 8) || (g > F("yours") + 14 && g < F("big") + 6)) return NIKO_HEAD; // "really?" / "no way"
-  if (g > F("plus") + 12 && g < F("grab") - 22) return [0.05, TOP + 0.22, -0.05]; // thinking: eyes up over the puzzle
-  if (g >= F("grab") - 16 && g < F("back") + 8) return topMatch(g).pos;
-  return look(g);
-};
-const nikoGaze = (g: number, cam: Vec3): Vec3 => {
-  if (g > F("one") + 14 && g < F("plus") - 2) return cam; // "just one"
-  if (g > F("still") - 2 && g < F("back0")) return THEO_HEAD; // watches him fail
-  if (g > F("yours") + 14 && g < F("nobody") + 4) return THEO_HEAD;
-  if (g > F("nobody") + 4 && g < F("big") + 6) return cam; // delivers the punchline
-  if (g >= F("grab") - 16 && g < F("back") + 8) return topMatch(g).pos;
-  return look(g);
+const smoothCam = (g: number) => {
+  // camera = orbit path filtered with a Gaussian in time (σ 7 f): no dead stops at keys, holds still hold
+  const sigma = 7, R = 18;
+  let ws = 0, fov = 0;
+  const pos = [0, 0, 0], tgt = [0, 0, 0];
+  for (let k = -R; k <= R; k++) {
+    const w = Math.exp(-(k * k) / (2 * sigma * sigma));
+    const c = sampleOrbit(CAM, Math.min(FRAMES, Math.max(0, g + k)) / FPS);
+    ws += w; fov += c.fov * w;
+    for (let i = 0; i < 3; i++) { pos[i] += c.pos[i] * w; tgt[i] += c.target[i] * w; }
+  }
+  return { pos: pos.map((v) => v / ws) as Vec3, target: tgt.map((v) => v / ws) as Vec3, fov: fov / ws, shot: "orbit" };
 };
 
 /* ---------------- 2D overlays ---------------- */
@@ -151,9 +109,9 @@ const Captions: React.FC<{ g: number; top: number }> = ({ g, top }) => {
 };
 
 /* ---------------- detailed hands ---------------- */
-const Hand: React.FC<{ x: HandXf; left: boolean; who: Who }> = ({ x, left, who }) => (
-  <group position={x.pos} quaternion={handQuat(x)} scale={[HK * (left ? -1 : 1), HK, HK]}>
-    <MacroHand pose={x.pose} who={who} sleeve={false} />
+const Hand: React.FC<{ h: SolvedHand; left: boolean; who: Who }> = ({ h, left, who }) => (
+  <group position={h.pos} quaternion={h.quat} scale={[HK * (left ? -1 : 1), HK, HK]}>
+    <MacroHand pose={h.pose} who={who} sleeve />
   </group>
 );
 const ik = (w: Vec3) => ({ a: w, b: w, u: 0 });
@@ -162,11 +120,7 @@ const ik = (w: Vec3) => ({ a: w, b: w, u: 0 });
 const OY = MY + W / 2 + 0.002; // overlay lines sit on the matches' top faces
 const GOLD = "#ffc531", CYAN = "#5ff3ea", RED = "#ff6b5a";
 const World: React.FC<{ g: number; cam: { pos: Vec3; target: Vec3; fov: number } }> = ({ g, cam }) => {
-  const theo = sampleCharacter({ id: "theo", keys: THEO_KEYS }, g, FPS, "match");
-  theo.gaze = theoGaze(g);
-  const niko = sampleCharacter({ id: "castNiko", keys: NIKO_KEYS }, g, FPS, "match");
-  niko.gaze = nikoGaze(g, cam.pos);
-  const th = theoHands(g), nh = nikoHands(g);
+  const { theo: T, niko: N } = actors(g, cam.pos);
   const pd = plusDraw(g), po = plusO(g);
   const h = W / 2, e = W / 2 + LM; // inner / outer extent of the plus
   const tO = tinyO(g);
@@ -183,12 +137,12 @@ const World: React.FC<{ g: number; cam: { pos: Vec3; target: Vec3; fov: number }
       <Stool p={[THEO.pos[0], 0, THEO.pos[2]]} s={CS} />
       <Stool p={[NIKO.pos[0], 0, NIKO.pos[2]]} s={CS} />
       {/* Theo reaches with his right hand (the side nearer the camera), Niko with his left */}
-      <Character id="theo" state={theo} cameraPos={cam.pos} scale={CS} reach={{ L: ik(wristOf(th.L, true)), R: ik(wristOf(th.R, false)) }} hideHands={{ L: true, R: true }} />
-      <Character id="castNiko" state={niko} cameraPos={cam.pos} scale={CS} reach={{ L: ik(wristOf(nh.L, true)), R: ik(wristOf(nh.R, false)) }} hideHands={{ L: true, R: true }} />
-      <Hand x={th.L} left who="theo" />
-      <Hand x={th.R} left={false} who="theo" />
-      <Hand x={nh.L} left who="niko" />
-      <Hand x={nh.R} left={false} who="niko" />
+      <Character id="theo" state={T.st} cameraPos={cam.pos} scale={CS} reach={{ L: ik(T.L.wrist), R: ik(T.R.wrist) }} hideHands={{ L: true, R: true }} />
+      <Character id="castNiko" state={N.st} cameraPos={cam.pos} scale={CS} reach={{ L: ik(N.L.wrist), R: ik(N.R.wrist) }} hideHands={{ L: true, R: true }} />
+      <Hand h={T.L} left who="theo" />
+      <Hand h={T.R} left={false} who="theo" />
+      <Hand h={N.L} left who="niko" />
+      <Hand h={N.R} left={false} who="niko" />
       <Match pose={LEFT0} glowInner={glow} />
       <Match pose={RIGHT0} glowInner={glow} />
       <Match pose={topMatch(g)} glowInner={glow} />
@@ -200,16 +154,16 @@ const World: React.FC<{ g: number; cam: { pos: Vec3; target: Vec3; fov: number }
       {/* the big square people imagine */}
       {(
         [
-          [[h, OY, -h], [e, OY, -h]],
-          [[e, OY, -h], [e, OY, -e]],
-          [[e, OY, -e], [h, OY, -e]],
-          [[h, OY, -e], [h, OY, -h]],
+          [[-h, OY, -h], [-e, OY, -h]],
+          [[-e, OY, -h], [-e, OY, -e]],
+          [[-e, OY, -e], [-h, OY, -e]],
+          [[-h, OY, -e], [-h, OY, -h]],
         ] as [Vec3, Vec3][]
       ).map(([a, b], k) => (
         <Dashed key={`t${k}`} a={a} b={b} color={GOLD} o={targetO(g)} />
       ))}
       {/* corner attempt: the two sides still missing */}
-      <Dashed a={[e + W, OY, -e]} b={[h, OY, -e]} color={RED} o={missingO(g)} draw={missingDraw(g)} w={0.007} />
+      <Dashed a={[-(e + W), OY, -e]} b={[-h, OY, -e]} color={RED} o={missingO(g)} draw={missingDraw(g)} w={0.007} />
       <Dashed a={[0, OY, -e]} b={[0, OY, -h]} color={RED} o={missingO(g)} draw={missingDraw(g)} w={0.007} />
       {/* the tiny square */}
       {sq.map(([a, b], k) => (
@@ -223,7 +177,7 @@ const World: React.FC<{ g: number; cam: { pos: Vec3; target: Vec3; fov: number }
 export const Matchstick: React.FC<{ withAudio: boolean; debugSync?: boolean; debugCam?: Omit<OrbitKey, "t"> }> = ({ withAudio, debugSync, debugCam }) => {
   const g = useCurrentFrame();
   const t = g / FPS;
-  const cam = debugCam ? sampleOrbit([{ ...debugCam, t: 0 }], 0) : sampleOrbit(CAM, t);
+  const cam = debugCam ? sampleOrbit([{ ...debugCam, t: 0 }], 0) : smoothCam(g);
   const ctr = project(cam, [0, OY, 0]);
   const yoursO = clamp((g - F("yours")) / 4) * (1 - clamp((g - (F("nobody") + 6)) / 8));
   const yoursPop = easeOutBack(clamp((g - F("yours")) / 8));
