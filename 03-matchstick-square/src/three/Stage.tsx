@@ -33,6 +33,17 @@ const StudioEnv: React.FC<{ intensity?: number }> = ({ intensity = 0.6 }) => {
   return null;
 };
 
+/**
+ * Block until the GPU has finished the frame. Without this, ANGLE+NVIDIA screenshots sometimes caught a
+ * half-drawn frame (the last-drawn meshes missing / split tiles) — 03 matchstick.
+ */
+const GpuFinish: React.FC = () => {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  scene.onAfterRender = () => gl.getContext().finish();
+  return null;
+};
+
 /** One 3D viewport. All animation inside must be driven by useCurrentFrame(). */
 export const Stage: React.FC<{ cam: CameraState; shakeOffset?: Vec3; children: React.ReactNode; realistic?: boolean }> = ({
   cam,
@@ -52,6 +63,7 @@ export const Stage: React.FC<{ cam: CameraState; shakeOffset?: Vec3; children: R
       style={{ position: "absolute", inset: 0 }}
     >
       <CameraRig cam={cam} offset={shakeOffset} />
+      <GpuFinish />
       {realistic ? <StudioEnv /> : null}
       {children}
     </ThreeCanvas>

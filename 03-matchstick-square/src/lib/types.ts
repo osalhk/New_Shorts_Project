@@ -39,7 +39,8 @@ export type PoseName =
   | "sitExplain"
   | "sitPinch"
   | "sitRaise"
-  | "sitPresent";
+  | "sitPresent"
+  | "sitReach";
 
 export type PropName =
   | "none"

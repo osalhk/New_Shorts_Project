@@ -100,6 +100,8 @@ export const POSES: Record<PoseName, PoseParams> = {
   sitPinch: { ...P0, seat: 0.62, lean: 0.12, lHipX: -1.5, lKnee: 1.45, rHipX: -1.5, rKnee: 1.5, lShX: -0.45, lEl: 0.7, rShX: -1.05, rShZ: 0.05, rEl: 0.95 },
   press: { ...P0, lean: 0.15, rShX: -1.15, rShZ: 0.1, rEl: 0.35, headPitch: 0.0 },
   sitRaise: { ...P0, seat: 0.62, lHipX: -1.5, lKnee: 1.45, rHipX: -1.5, rKnee: 1.5, lShX: -0.4, lShZ: 2.3, lEl: 0.6, rShX: -0.45, rEl: 0.7, headRoll: 0.06 },
+  /** seated, torso leaning well over the table so a hand reaches its centre */
+  sitReach: { ...P0, seat: 0.62, lean: 0.3, headPitch: 0.25, lHipX: -1.5, lKnee: 1.45, rHipX: -1.5, rKnee: 1.5, lShX: -0.45, lEl: 0.7, rShX: -0.45, rEl: 0.7 },
   sitPresent: { ...P0, seat: 0.62, lean: 0.08, lHipX: -1.5, lKnee: 1.45, rHipX: -1.5, rKnee: 1.5, lShX: -0.45, lEl: 0.7, rShX: -1.1, rShZ: 0.25, rEl: 0.3 },
 };
 

@@ -184,7 +184,7 @@ const OPT: Record<string, Parameters<typeof place>[3]> = {
   scrape: { until: E("settle") - E("slide"), fadeOut: 0.25 },
   lift: { pan: -0.2 }, place: { pan: 0.2 }, slideBack: { pan: -0.15 },
 };
-for (const [name, ev] of Object.entries(TL.events) as [string, { contact: number; sfx?: string }][]) {
+for (const [, ev] of Object.entries(TL.events) as [string, { contact: number; sfx?: string }][]) {
   if (!ev.sfx || !(ev.sfx in LEVEL)) continue;
   place(ev.sfx, ev.contact / TL.fps, LEVEL[ev.sfx], OPT[ev.sfx] ?? {});
 }

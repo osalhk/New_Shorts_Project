@@ -11,7 +11,7 @@ Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned),
 |---|--------|-------|--------|--------------|
 | 01 | [01-coin-toss](01-coin-toss/) | The fake coin flip: a wobble that never turns over | Approved (3D cartoon, v2) | `CoinToss` |
 | 02 | [02-pizza-box-fridge](02-pizza-box-fridge/) | Fold the pizza box into plates + a wedge that fits the fridge | Approved (3D cartoon, v1, Liam) | `PizzaBox` |
-| 03 | [03-matchstick-square](03-matchstick-square/) | Move one match: turn the plus into a (tiny) square | Audio milestone (Callum) | `Matchstick` (planned) |
+| 03 | [03-matchstick-square](03-matchstick-square/) | Move one match: turn the plus into a (tiny) square | Blocking preview (Callum) | `Matchstick` |
 
 ## Quick start (any short)
 
