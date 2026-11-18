@@ -12,7 +12,11 @@ export type ExpressionName =
   | "relieved"
   | "happy"
   | "smug"
-  | "embarrassed";
+  | "embarrassed"
+  | "thinking"
+  | "amazed"
+  | "intrigued"
+  | "frustrated";
 
 export type PoseName =
   | "idle"

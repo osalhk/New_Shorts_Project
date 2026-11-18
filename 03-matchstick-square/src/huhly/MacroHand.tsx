@@ -27,13 +27,14 @@ export const mixPose = (a: FingerPose, b: FingerPose, t: number): FingerPose => 
 });
 
 type Skin = { skin: string; shade: string; nail: string; sleeve?: string; cuff?: string };
-export type Who = "niko" | "mira" | "glove" | "rafi";
+export type Who = "niko" | "mira" | "glove" | "rafi" | "theo";
 export const SKINS: Record<Who, Skin> = {
   niko: { skin: "#9a6240", shade: "#7f4f33", nail: "#d9b3a0", sleeve: "#1f8a86", cuff: "#f1e6cf" },
   mira: { skin: "#6f4127", shade: "#5a3420", nail: "#c79a86", sleeve: "#6d3a73", cuff: "#f1e6cf" },
   /** Mira's garden glove (canvas tan), plum sleeve */
   glove: { skin: "#c9a26b", shade: "#a8834f", nail: "#c9a26b", sleeve: "#6d3a73", cuff: "#b88a50" },
   rafi: { skin: "#c98e64", shade: "#b07650", nail: "#e8c2ae" },
+  theo: { skin: "#d89e78", shade: "#bd845f", nail: "#ecc6b0" },
 };
 /** wrist position in hand-local units (where the forearm meets the heel of the palm) */
 export const WRIST_LOCAL: [number, number, number] = [0, 0, 0.85];

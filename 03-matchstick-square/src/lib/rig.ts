@@ -163,6 +163,14 @@ export const EXPRESSIONS: Record<ExpressionName, ExprParams> = {
   relieved: { ...E0, browL: -0.05, browR: -0.05, browTilt: 0.15, lid: 0.38, mouthOpen: 0.06, smile: 0.65, shrug: -0.3 },
   happy: { ...E0, browL: 0.35, browR: 0.35, lid: 0.12, mouthOpen: 0.32, mouthWide: 0.6, smile: 1, cheeks: 1 },
   smug: { ...E0, browL: 0.45, browR: -0.15, browTilt: -0.15, lid: 0.4, mouthX: 0.55, smile: 0.75, headRoll: -0.08, lean: -0.06 },
+  /** puzzling it out: one brow down, lips pressed to the side, eyes narrowed */
+  thinking: { ...E0, browL: 0.55, browR: -0.4, browTilt: 0.15, lid: 0.32, mouthOpen: 0.0, mouthWide: 0.15, mouthX: -0.75, smile: -0.1, headRoll: 0.16, lean: 0.04 },
+  /** jaw-drop wonder */
+  amazed: { ...E0, browL: 1.1, browR: 1.1, eyeScale: 1.38, lid: 0, mouthOpen: 0.75, mouthWide: 0.4, smile: 0.55, recoil: 0.1, cheeks: 0.5 },
+  /** knowing half-smile, one brow up — the presenter's "watch this" */
+  intrigued: { ...E0, browL: 0.95, browR: 0.05, browTilt: -0.1, lid: 0.22, mouthOpen: 0.05, mouthWide: 0.3, mouthX: 0.35, smile: 0.55, headRoll: -0.12, lean: 0.05 },
+  /** stuck: brows knitted down, frown */
+  frustrated: { ...E0, browL: -0.45, browR: -0.45, browTilt: -0.55, lid: 0.25, mouthOpen: 0.08, mouthWide: 0.55, mouthX: 0.3, smile: -0.6, headRoll: -0.06, shrug: 0.5 },
   embarrassed: { ...E0, browL: 0.3, browR: 0.3, browTilt: 0.7, lid: 0.3, mouthX: -0.35, smile: 0.25, mouthWide: 0.55, cheeks: 1, shrug: 0.6, headRoll: 0.1 },
 };
 

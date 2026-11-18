@@ -1,6 +1,8 @@
 import { clamp, easeInOut, easeOut, lerp3 } from "../../lib/anim";
 import type { Vec3 } from "../../lib/types";
-import { BOTTOM0, BOTTOM1, CORNER, F, MY, TOP0, W, type MatchPose } from "./layout";
+import { mixPose } from "../../huhly/MacroHand";
+import { HK, local, P, placeTip, track, yawTo, type HandXf } from "./hands";
+import { BOTTOM0, BOTTOM1, CORNER, F, MY, NIKO, THEO, TOP0, W, type MatchPose } from "./layout";
 
 /** eased progress of frame g through [a,b] (clamped) */
 export const p = (g: number, a: number, b: number, ease = easeInOut) => ease((g - a) / Math.max(1, b - a));
@@ -36,38 +38,103 @@ export const bottomSlide = (g: number) => p(g, S0, S1, (x) => { const c = clamp(
 export const bottomMatch = (g: number): MatchPose => ({ pos: lerp3(BOTTOM0.pos, BOTTOM1.pos, bottomSlide(g)), yaw: BOTTOM0.yaw });
 
 /* ------------------------------------------------------------------ */
-/* Hands (world IK targets)                                             */
+/* Hands: detailed MacroHands (coin-toss rig), keyed to the cues        */
 /* ------------------------------------------------------------------ */
-export type Hand = { a: Vec3 | null; b: Vec3 | null; u: number };
-const REST: Hand = { a: null, b: null, u: 0 };
-const job = (pt: Vec3, w: number): Hand => (w > 0.001 ? { a: null, b: pt, u: w } : REST);
-const HAND_UP = 0.055; // box hand centre above the touch point
+const TOPY = MY + W / 2; // top face of a match
+const TABLE_Y = MY - W / 2 + 0.27 * HK * 0.5 + 0.002; // palm resting on the table
+const rest = (c: typeof THEO, side: 1 | -1, inward = 0.35): HandXf => local(c, [0.24 * side, TABLE_Y, 0.24], { yawOff: -side * inward, pitch: -0.04, pose: P.relaxed });
+const TAP: Vec3 = [0.095, MY - W / 2, 0.06];
 
-/** Theo: grabs the top match, carries it, lets go; later slides it back */
-export const theoHand = (g: number): Hand => {
-  const carry = win(g, G0 - 14, C1 + 10, 10);
-  if (carry > 0) return job(add(topMatch(g).pos, [0, HAND_UP, 0.02]), carry);
-  const back = win(g, R0 - 12, R1 + 8, 10);
-  if (back > 0) return job(add(topMatch(g).pos, [0, HAND_UP, 0.02]), back);
-  return REST;
+/** Theo — right hand does the wrong try, both hands shrug / react */
+const tR_REST = rest(THEO, -1), tL_REST = rest(THEO, 1);
+const theoPinch = (g: number, closed: number, lift = 0): HandXf =>
+  placeTip(add(topMatch(g).pos, [0.0, W / 2 + 0.003 + lift, 0.004]), { yaw: yawTo(THEO.pos, TOP0.pos) - 0.25, pitch: -0.85, roll: -0.15, pose: mixPose(P.pinch, P.pinchClosed, closed) }, false);
+const theoSlideBack = (g: number, lift = 0): HandXf =>
+  placeTip(add(topMatch(g).pos, [0.02, W / 2 + 0.004 + lift, 0.03]), { yaw: yawTo(THEO.pos, CORNER.pos) - 0.15, pitch: -0.7, pose: P.touch }, false);
+const CHIN = local(THEO, [-0.04, 0.99, 0.3], { yawOff: 0.35, pitch: 1.05, roll: -0.3, pose: P.chin });
+const SHRUG = (side: 1 | -1) => local(THEO, [0.3 * side, 0.83, 0.32], { yawOff: -side * 0.75, pitch: 0.12, roll: Math.PI, pose: P.open });
+const WHOA = (side: 1 | -1) => local(THEO, [0.22 * side, 0.93, 0.36], { yawOff: -side * 0.25, pitch: 1.25, roll: 0, pose: P.open });
+export const theoHands = (g: number): { L: HandXf; R: HandXf } => {
+  const R = track(
+    [
+      [F("plus") + 6, tR_REST],
+      [F("plus") + 22, CHIN],
+      [F("grab") - 22, CHIN],
+      [F("grab") - 6, (f) => theoPinch(f, 0, 0.03)],
+      [F("grab"), (f) => theoPinch(f, 1)],
+      [F("corner"), (f) => theoPinch(f, 1)],
+      [F("corner") + 8, (f) => theoPinch(f, 0, 0.035)],
+      [F("still") + 4, SHRUG(-1)],
+      [F("back0") - 14, SHRUG(-1)],
+      [F("back0") - 2, (f) => theoSlideBack(f)],
+      [F("back"), (f) => theoSlideBack(f)],
+      [F("back") + 10, (f) => theoSlideBack(f, 0.04)],
+      [F("back") + 26, tR_REST],
+      [F("yours") + 4, tR_REST],
+      [F("yours") + 14, WHOA(-1)],
+      [F("nobody") + 20, WHOA(-1)],
+      [F("nobody") + 36, tR_REST],
+    ],
+    g,
+  );
+  const L = track(
+    [
+      [F("still"), tL_REST],
+      [F("still") + 8, SHRUG(1)],
+      [F("back0") - 12, SHRUG(1)],
+      [F("back0") + 6, tL_REST],
+      [F("yours") + 6, tL_REST],
+      [F("yours") + 16, WHOA(1)],
+      [F("nobody") + 18, WHOA(1)],
+      [F("nobody") + 34, tL_REST],
+    ],
+    g,
+  );
+  return { L, R };
 };
 
-/** Niko: taps the table beside the crossing on "one"; pinches the bottom match near its head and pulls it down */
-const TAP: Vec3 = [0.17, MY, 0.08];
-export const nikoHand = (g: number): Hand => {
+/** Niko — left hand (camera side) taps, counts "one", presents, points, and pulls the bottom match */
+const nL_REST = rest(NIKO, 1), nR_REST = rest(NIKO, -1);
+const nikoTap = (lift: number): HandXf => placeTip(add(TAP, [0, lift, 0]), { yaw: yawTo(NIKO.pos, TAP) + 0.2, pitch: -0.75, pose: P.point }, true);
+/** "one" raised over the table edge, palm toward the camera so the finger reads */
+const ONE: HandXf = { pos: [0.13, 0.7, 0.1], yaw: 0.15, pitch: 0.85, roll: 0.1, pose: P.one }; // index aligned with screen-up for the el≈48° hook camera
+const PRESENT = local(NIKO, [0.1, 0.69, 0.48], { yawOff: -0.35, pitch: -0.1, roll: Math.PI, pose: P.open });
+const AIM: Vec3 = [0.07, TOPY + 0.05, 0.07];
+const POINT_C = placeTip(AIM, { yaw: yawTo(NIKO.pos, [0, 0, 0]) + 0.25, pitch: -0.55, pose: P.point }, true);
+const nikoTouch = (g: number, lift = 0): HandXf =>
+  placeTip(add(bottomMatch(g).pos, [0, W / 2 + 0.003 + lift, 0.055]), { yaw: yawTo(NIKO.pos, BOTTOM0.pos) + 0.35, pitch: -0.62, pose: P.touch }, true);
+const TINY = local(NIKO, [0.12, 0.92, 0.45], { yawOff: 1.3, pitch: 1.0, roll: 0.3, pose: P.tiny });
+export const nikoHands = (g: number): { L: HandXf; R: HandXf } => {
   const t = F("one");
-  const tap = win(g, t - 16, t + 16, 10);
-  if (tap > 0) {
-    const bob = g < t ? 0.035 * (1 - p(g, t - 8, t, (x) => clamp(x) * clamp(x))) : 0.035 * p(g, t, t + 8, easeOut);
-    return job(add(TAP, [0, HAND_UP - W / 2 + bob, 0]), tap);
-  }
-  const slide = win(g, S0 - 16, S1 + 14, 12);
-  if (slide > 0) {
-    const m = bottomMatch(g);
-    // pinch near the head end (out of the macro frame, which looks at the centre)
-    return job(add(m.pos, [0.012, HAND_UP, 0.03]), slide);
-  }
-  return REST;
+  const L = track(
+    [
+      [t - 18, nL_REST],
+      [t - 6, nikoTap(0.035)],
+      [t, nikoTap(0)],
+      [t + 5, nikoTap(0.025)],
+      [t + 9, nikoTap(0)],
+      [t + 14, nikoTap(0.03)],
+      [t + 30, ONE],
+      [F("plus") - 6, ONE],
+      [F("plus") + 8, PRESENT],
+      [F("square1") + 26, PRESENT],
+      [F("grab") - 6, nL_REST],
+      [F("look") - 10, nL_REST],
+      [F("look") + 10, POINT_C],
+      [F("center") - 16, POINT_C],
+      [F("center") - 2, (f) => nikoTouch(f, 0.03)],
+      [F("slide") - 4, (f) => nikoTouch(f)],
+      [F("settle") + 4, (f) => nikoTouch(f)],
+      [F("settle") + 14, (f) => nikoTouch(f, 0.035)],
+      [F("gap") + 6, nL_REST],
+      [F("nobody") - 4, nL_REST],
+      [F("nobody") + 10, TINY],
+      [F("big") + 8, TINY],
+      [F("big") + 24, nL_REST],
+    ],
+    g,
+  );
+  return { L, R: nR_REST };
 };
 
 /* ------------------------------------------------------------------ */
