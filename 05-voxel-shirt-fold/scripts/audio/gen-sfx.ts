@@ -30,6 +30,9 @@ const SFX: Record<string, { text: string; dur: number; loop?: boolean; inf?: num
   lay: { text: "A folded cotton T-shirt laid flat onto a wooden table, soft dull fabric thump with a gentle air puff, close up ASMR", dur: 0.7, inf: 0.85 },
   pat: { text: "Two hands patting a neatly folded cotton shirt flat on a wooden table twice, soft muffled fabric pats, close up ASMR", dur: 0.9, inf: 0.85 },
   chime: { text: "Clean bright satisfying success chime, soft glassy sparkle, modern, short, not cartoonish", dur: 1.2, inf: 0.7 },
+  riser: { text: "Short tense cinematic riser building energy, airy whoosh rising in pitch, modern, clean, ends abruptly", dur: 2.0, inf: 0.7 },
+  boom: { text: "Deep punchy cinematic boom impact with a short bright tail, satisfying reveal hit, modern, not comedic", dur: 1.4, inf: 0.7 },
+  camWhoosh: { text: "Soft smooth airy camera swoosh, gentle transition whoosh, clean, short", dur: 0.8, inf: 0.7 },
   tick: { text: "Single crisp stopwatch click followed by a short soft bright ding, clean, modern", dur: 0.9, inf: 0.75 },
 };
 

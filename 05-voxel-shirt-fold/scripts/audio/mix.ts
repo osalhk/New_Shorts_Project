@@ -125,15 +125,15 @@ const R = { amb: new Float32Array(N), mus: new Float32Array(N), sfx: new Float32
 /* music: arranged by gain + lowpass automation, ducked from the speech mask */
 {
   const m = load("music");
-  const g0 = db(-26) / rmsOf(m.data.subarray(0, Math.min(m.data.length, N)));
+  const g0 = db(-25) / rmsOf(m.data.subarray(0, Math.min(m.data.length, N)));
   // bright bed: full under the hook, steady under steps, a breath before the mid-air flip (lift → air),
   // lifts on the payoff, outro fade.
   const lift = E("lift"), air = E("air"), rect = E("rect");
   const gArc = auto([
-    [0, 0.95], [lift - 0.1, 0.9], [lift + 0.5, 0.55], [air - 0.05, 0.55], [air + 0.3, 1.0],
+    [0, 1.0], [lift - 0.1, 0.92], [lift + 0.5, 0.3], [air - 0.03, 0.22], [air, 1.2], [air + 1.2, 1.0],
     [rect - 0.1, 0.95], [rect + 0.3, 1.15], [DUR - 1.0, 1.1], [DUR - 0.05, 0], [DUR, 0],
   ]);
-  const lpHz = auto([[0, 16000], [lift + 0.2, 16000], [lift + 0.8, 1800], [air - 0.05, 1800], [air + 0.25, 16000], [DUR, 16000]]);
+  const lpHz = auto([[0, 16000], [lift + 0.2, 16000], [lift + 0.6, 500], [air - 0.02, 500], [air, 16000], [DUR, 16000]]);
   let duck = 1;
   const at = Math.exp(-1 / (0.04 * SR)), rl = Math.exp(-1 / (0.35 * SR));
   const lp = [0, 0], lp2 = [0, 0];
@@ -187,6 +187,11 @@ for (const [, ev] of Object.entries(TL.events) as [string, { contact: number; sf
 }
 // the uncross swish builds INTO the mid-air flap (ends on it)
 place("whoosh", E("air") - 0.02, -15, { endAt: true, rate: 0.85 });
+// energy arc (sound-design skill): riser builds through "uncross your arms…" and ENDS on a boom as it folds in mid-air
+place("riser", E("air") - 0.02, -13, { endAt: true });
+place("boom", E("air"), -9);
+// a soft whoosh on each big camera glide (pan alternates)
+[[E("lineA") - 0.35, -0.35], [E("pinch0") + 0.6, 0.35], [E("lift") + 0.1, -0.35], [E("touch") + 0.1, 0.35], [E("rect") - 0.5, -0.35]].forEach(([t, pn]) => place("camWhoosh", t, -21, { pan: pn }));
 // flip swish ends as the shirt lands over the sleeve
 place("whoosh", E("lay") - 0.03, -19, { endAt: true });
 

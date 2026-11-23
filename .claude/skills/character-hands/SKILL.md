@@ -51,3 +51,11 @@ The user's quality bar is "like real animation". These are the failures they cal
 - frames held at the wrist limit.
 
 Keep `hands.ts`/`acting.ts` free of React imports so node can run it. Then render stills at every gesture beat and look at them before a video render.
+
+## Hands that hold cloth (05 voxel shirt fold)
+Reference: `05-voxel-shirt-fold/src/episodes/shirt/{cloth.ts,body.ts}`, `scripts/check-collisions.ts`, `scripts/check-motion.ts`.
+- **Cloth without a simulator:** thick sheet (two layers + rim) folded by a chain of bend folds whose radius exceeds the stack thickness, so layers can't cross. Hand lifts are displacements applied equally to every layer at an (x,z). Gravity and drag come from a bisection on the hang angle, so no vertex drops below the table.
+- **Place contact hands from fingertip targets** on the cloth's outer faces (index + thumb, with an offset of half a finger plus 2.5 mm). Solve the thumb per gap, then orient the hand so its index→thumb axis matches the targets. Never let a hand sit inside a fold that later re-folds: release and re-pinch instead.
+- **Three 1-DOF solvers:** elbow swivel about shoulder→wrist (against the other arm, torso/head and cloth; each elbow stays on its own side) and grip roll about the fingertip line (contacts stay exact). Smooth them with a **circular** mean; if the blend collides, move toward the frame's own solution only as far as needed.
+- **Uncrossing arms:** the top arm's elbow goes up, the held line tilts with that end high, and the body leans in. Grid-search staging parameters against the collision score.
+- **Gate every render on** `check-collisions.ts` (strict: held cloth may press ≤ 7 mm only within 3 cm of the grip — the user rejected loosening this) and `check-motion.ts` (no wrist pops > 3 cm and > 2.5× the neighbouring frames).

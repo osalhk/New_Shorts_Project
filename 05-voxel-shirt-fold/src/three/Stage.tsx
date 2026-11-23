@@ -58,7 +58,7 @@ export const Stage: React.FC<{ cam: CameraState; shakeOffset?: Vec3; children: R
       height={height}
       shadows={realistic ? "soft" : true}
       flat={!realistic}
-      gl={{ antialias: true, preserveDrawingBuffer: true, toneMappingExposure: realistic ? 1.05 : 1 }}
+      gl={{ antialias: true, preserveDrawingBuffer: true, toneMappingExposure: realistic ? 0.85 : 1 }}
       camera={{ fov: cam.fov, position: cam.pos, near: 0.05, far: 900 }}
       style={{ position: "absolute", inset: 0 }}
     >
