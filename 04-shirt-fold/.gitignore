@@ -1,0 +1,11 @@
+node_modules
+dist
+out
+renders/
+build/
+.env
+*.log
+.DS_Store
+.venv
+reference/
+.venv-analysis

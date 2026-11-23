@@ -15,7 +15,8 @@
 - `script.ts`: `TAKE`, `OUTRO`, `CUES` (anchored to words: `{name, word, occ, at, offset, lead, sfx}`), caption `PAGES`.
 - Output `src/episodes/<short>/timeline.json` (event contact frames, caption pages). Everything reads this.
 
-## 3. Sound — `gen-sfx.ts`, `mix.ts`, `check-sync.ts`
+## 3. Sound — `gen-sfx.ts`, `gen-reactions.ts`, `splice-hook.ts`, `mix.ts`, `check-sync.ts`
+- **Follow `.claude/skills/sound-design`** (layers, energy arc, placement, approved levels, prompts; proven on 04).
 - SFX via `eleven_text_to_sound_v2`, ambience loop, music via `/v1/music` (instrumental, ~10% longer than video).
 - TypeScript DSP mix: voice processing, speech-mask ducking, music automation, SFX at onsets, limiter,
   −14 LUFS / ≤ −1 dBTP. Run `check-sync.ts`. Send the user an mp3 preview for approval.

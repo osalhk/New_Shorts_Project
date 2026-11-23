@@ -15,9 +15,18 @@ Update by merging/editing, not appending duplicates. Per-short detail lives in `
 6b. **Choose the voice yourself — don't ask the user to pick.** User: "you want to choose appropriate voices instead of asking from me". Render the fitting voice and move on; alternates only if rejected. Voice changes length a lot (same text: Chris 21.5 s … Will 26.8 s). (02)
 7. **Never guess word timings.** Use ElevenLabs `/with-timestamps` character alignment. (01)
 8. **One source of truth.** Cues reference *words* in `script.ts`; `build-timeline.ts` → `timeline.json`; picture, SFX, captions, music automation read it. Change the voice → rebuild → everything follows. (01)
-9. **ElevenLabs v3 ignores `speed`** (longer takes at 1.1/1.2) — edit text to change length. **No `previous_text`** — speak preceding line as context, cut it, splice. Account concurrency limit is now **3** (was 4) — run ≤ 3 requests at once. (01, 02) (01)
+9. **ElevenLabs v3 ignores `speed`** (longer takes at 1.1/1.2) — edit text to change length. **No `previous_text`** — speak preceding line as context, cut it, splice. **Concurrency is 3** (a 4th → 429): SFX with 2 workers + music, reactions sequential. `sound-generation` needs ≥ 0.5 s. (01, 02, 04)
+9b. **Never regenerate an approved take to add a line** — generate only the new line in the same voice/settings and splice it with merged, time-shifted alignment (`04/scripts/audio/splice-hook.ts`), then STT the result. (04)
 10. **Music must outlast the picture** — generate ~10% longer (45 s for a 41 s short). (01)
 11. **Bundled ffmpeg is minimal** (no alimiter/fps/scale): do DSP in TypeScript; ffmpeg only for decode + loudnorm measurement. Master −14 LUFS / ≤ −1 dBTP. (01)
+12a. **Energy arc beats a flat bed.** 04 v1 (calm VO, soft bed, light foley, voice 13.8 dB over music) = "boring vibe". v2 was approved ("now sound is looking good") with the same voice plus:
+  - a spoken hook with a hit;
+  - an upbeat consistent-energy track at voice ≈ 11 dB over music;
+  - a whoosh on every camera glide;
+  - **a music drop** (gain 0.22 + lowpass 500 Hz) on the confusion beat while a **riser builds and ends on a boom** at the reveal, with the full music snapping back on that frame;
+  - a sparkle/ding on the payoff.
+  Full recipe, levels and prompts: `.claude/skills/sound-design`. (04)
+12b. **Character reaction vocals** ("Hmm?", "Huh?", "Wait… what?", "Whoa!") in a second voice, only in measured narration pauses ≥ 0.3 s, length-capped, each with a matching face + look to camera. User asked for them for engagement. (04)
 12. **Verify sync numerically** (`check-sync.ts`: SFX onsets ±1 frame, silences truly silent, voice ~12 dB over music) and let the user approve the audio-only mix before deep picture work. (01)
 
 ## Camera & picture
@@ -26,6 +35,10 @@ Update by merging/editing, not appending duplicates. Per-short detail lives in `
 14. **Hands read badly end-on** — shoot from the thumb side, slightly above. (01)
 15. **Check camera elevation against the physics** the story claims (a low camera showed the silver underside of a "gold-always-up" wobble). (01)
 15b. **Hands: solve against the real arm, smooth in time, aim gestures at the lens.** Floating hands, stop-start keys and box-seam joints were rejected as "fake" ("hands move without arm… not smooth"). The full recipe is the `character-hands` skill: shoulder-based reach clamp, 50° wrist limit, forearm-aimed contacts, Gaussian-filtered tracks, staggered and living fingers, `smoothArms`. (03)
+15d. **Hands and faces follow the cast style in `../sample images for animations/`** (clay/vinyl-toy look): chunky soft fingers that are one smooth tapered tube each, fingers close together, thick palm, matte skin, no crease/tendon/knuckle decals; eyes = soft rounded whites + round dark-brown iris with catch-lights + dark upper lid line, thick sculpted brows. Thin segmented fingers were called "very abnormal". Compare stills with those images before every render. (04)
+15f. **Elbow IK pole by hand height** (same function in Character.tsx and hands.ts `ARM_POLE`): back/down `[0.4, −0.5, −1]` for table work (elbow up/back, forearm slopes down), blending to mostly-down `[0.5, −1, −0.3]` for raised hands. A two-bone IK flips the elbow when the hand points opposite the pole; a fixed back pole broke hands held up in front, a fixed down pole put elbows under the table, a fixed out pole broke cross-body reaches. Check `poleAngle` < ~160° on every beat. (04)
+15e. **Nothing may ever pass through anything else — user's absolute rule** ("never at any time make one object pass through another"). Hands vs hands/forearms (`check-hands` `overlap`), fingers vs table/props (`keepAboveTable`: fingers curl onto the surface, then the hand lifts), cloth vs face/body/arms (lift carried cloth over an arm, let flaps hang with gravity, keep held cloth below the face). Fix by staging and contact, never by hiding it with the camera. Check every beat numerically, then on full-res crops. (04)
+15g. **Scale the furniture to the cast.** A seated cartoon cast needs the table ≥ ~20 cm below the shoulders, or the elbows sink into the table and every forearm rises to the work (hands lie flat, fingers sink). 04: TOP 0.78 → 0.72 for CS 0.8. (04)
 15c. **Cartoon cast vs small props:** at scale 1 the cast's heads were 2× a match's length and blocked the puzzle on every lean → cast at 0.7 scale, set beside the front cameras, no leaning over the subject during push-ins. (03)
 16. **Automate continuity checks** for per-frame jumps of pose/prop/wrist (`check-continuity.ts`). (01)
 

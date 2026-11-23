@@ -58,12 +58,12 @@ The goal is that every short is better than the last. Capture learnings **while 
 
 - One continuous scene, eased camera glides, no hard-cut montage; the viewer must always understand the space.
 - Show the mechanism directly (slow-mo, side-by-side), don't imply it with abstract overlays.
-- Tone: curious / mysterious / serious — never comedic SFX or music.
+- Tone: mystery/trick shorts stay curious / serious (no comedic SFX). Life hacks and reference re-creations follow the reference and go **energetic**: hook hit, upbeat track, whooshes, a music drop + riser → boom on the reveal, character reaction vocals (04, approved). Recipe: `.claude/skills/sound-design`.
 - Hands and faces must look attached, smooth and alive (coin-toss is the bar): follow `.claude/skills/character-hands`.
 - Narration is voice-over (ElevenLabs v3); characters *present* the action — no lip-sync.
 - **Pick the voice to fit the content, don't ask the user to choose:** mystery/trick → Callum (husky, `[curious]`); life-hack/kitchen/DIY → Liam (energetic creator, `[casual] [excited] [cheerful]`). Render with your pick; offer alternates only if the user rejects it.
 - Audio sync from measured timestamps only; one source of truth (`script.ts` → `timeline.json`). Verify each voice take with ElevenLabs STT before building on it.
-- Voice alone is flat: always layer ambience + music + action SFX; give the ending a complete line + music outro.
+- Voice alone is flat: always layer ambience + music + action SFX + camera whooshes; open with a spoken hook; give the ending a complete line + music outro.
 - 9:16, 1080×1920, 30 fps; 25–41 s has been approved (02 24.5 s, 03 32.2 s, 01 ~41 s).
 - Milestones with user approval: audio mix → blocking preview (half-res) → polish → final full-res + `.srt`. Before each video render: stills contact sheet at every beat, then `check-hands.ts` if hands are animated.
 - Commit and push to GitHub at meaningful milestones (the user moves between laptops via this repo). Renders in `out/` are not in git; tell the user to re-render or copy them.

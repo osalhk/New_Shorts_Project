@@ -15,6 +15,11 @@ The user's quality bar is "like real animation". These are the failures they cal
   - contact: `placeTip(tipWorld, …)`, using the index-tip FK, which records `tip` for the solver;
   - gesture: `local(character, [x, height, z], …)`, in the character frame.
 
+## Look: match the cast style (04 user rule)
+- Style reference: `../sample images for animations/` (clay/vinyl-toy characters). Hands are chunky and soft: each finger is one smooth tapered tube (a sphere at every joint + a cone between), fingers touching at the base, a thick rounded palm, matte skin, tiny nails. No crease, tendon or knuckle-ball decals: they read as a wooden puppet. See `04-shirt-fold/src/huhly/MacroHand.tsx` (v4).
+- Faces: rounded eye whites, round dark iris + pupil + two catch-lights, dark upper lid line, thick sculpted brows.
+- Grips: contact sits between the thumb pad and the index pad (`pinchN`); solve the thumb pose so the pads meet (`scripts/solve-thumb.ts`). Per-joint shape: `hook`/`ihook` (straight base joint, curled middle/end joints) and thumb `opp`.
+
 ## Never float: solve every hand against the real arm (`solveArm`)
 1. **Shoulder.** Compute the shoulder exactly as Character.tsx does: torso lean, twist, recoil, hipY, shrug and scale. This includes the "life" layer, so solve after it.
 2. **Reach.** If the wrist is beyond 0.96 × (0.33 + 0.34) × scale, slide the hand back toward the shoulder.
@@ -32,6 +37,12 @@ The user's quality bar is "like real animation". These are the failures they cal
 - **Aim a gesture at the lens.** Align the finger with screen-up for that shot's camera, not with the character's forward. From a high camera, an upright finger foreshortens into a stub.
 - Shoot hands from the thumb side (end-on hands read as tubes). Check that the hand is actually in frame on its beat; contact-sheet the stills.
 - **Faces:** an expression key on most lines (thinking / amazed / intrigued / frustrated / realization …), eye contact between characters on reaction beats, and the delivery line to camera. Add a life layer: breathing (~3.6 s), head drift, and eye saccades every 0.6–1.6 s.
+
+## Never through each other
+- Hands must not pass through each other or the other forearm. `check-hands.ts` flags `overlap` (sphere proxies from `handSpheres`). Fix the staging: park the idle hand clear of the other's path, turn the holding hand so its forearm clears the working hand, and lift carried cloth over an arm.
+- **Nothing passes through anything (user's absolute rule).** Besides hand↔hand/forearm `overlap`, fingers must never enter the table or props: `keepAboveTable` (04 hands.ts) curls each finger that meets the surface just enough to rest on it, then lifts the hand by any remainder. Contact hands flex down at the wrist (`flex` ≈ 0.75) and pointing hands curl the other fingers tight, so the lift stays ≤ ~1 cm. Cloth must not pass through faces or arms either.
+- Elbow pole by hand height, identical in Character.tsx and `solveArm` (`ARM_POLE`): back/down for table work, mostly-down for raised hands. A fixed back pole is singular for hands held up in front, a fixed down pole sinks elbows into the table, and a fixed out pole is singular for cross-body reaches. Check `poleAngle` stays below ~160° on every beat.
+- Scale the table to the cast: a seated cast needs it ≥ ~20 cm below the shoulders, or the elbows sink into it.
 
 ## Verify before any render
 `npx tsx scripts/check-hands.ts` flags, per frame:
