@@ -21,3 +21,10 @@ export const Z0 = -0.46; // world z of the near sleeve edge (v = 0)
 export const UA = 12, VB = 8.5, VC = 19.5; // fold lines: A across the middle, B shoulder→hem (near), C (far)
 export const RA = 0.0085, RB = 0.03; // crease radii (> stack thickness ⇒ layers can't cross)
 export const BG = "#8fd3ff";
+/**
+ * Real-speed replay after the last line: real frames [r0, r1] replay picture frames [p0, p1] (pinch → laid flat).
+ * Shared by the picture (Shirt.tsx) and the mix (scripts/audio/mix.ts): replayReal(pf) = real frame showing picture frame pf.
+ */
+export const REPLAY = { r0: F("end") + 8, r1: F("end") + 8 + 66, p0: F("pinch") - 8, p1: F("lay") + 6 };
+export const replayPicture = (g: number) => REPLAY.p0 + ((g - REPLAY.r0) / (REPLAY.r1 - REPLAY.r0)) * (REPLAY.p1 - REPLAY.p0);
+export const replayReal = (pf: number) => REPLAY.r0 + ((pf - REPLAY.p0) / (REPLAY.p1 - REPLAY.p0)) * (REPLAY.r1 - REPLAY.r0);

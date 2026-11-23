@@ -60,6 +60,8 @@ The goal is that every short is better than the last. Capture learnings **while 
 - Show the mechanism directly (slow-mo, side-by-side), don't imply it with abstract overlays.
 - Tone: mystery/trick shorts stay curious / serious (no comedic SFX). Life hacks and reference re-creations follow the reference and go **energetic**: hook hit, upbeat track, whooshes, a music drop + riser → boom on the reveal, character reaction vocals (04, approved). Recipe: `.claude/skills/sound-design`.
 - Hands and faces must look attached, smooth and alive (coin-toss is the bar): follow `.claude/skills/character-hands`.
+- Toy-block look (channel thumbnails): chunky square blocks with softly bevelled edges — not raw voxels, not round (05).
+- Nothing may pass through anything (hands, arms, cloth, props, table): verify with `check-collisions.ts` + `check-motion.ts` (and `check-hands.ts`) before every render; fix geometry, never loosen the checker (05).
 - Narration is voice-over (ElevenLabs v3); characters *present* the action — no lip-sync.
 - **Pick the voice to fit the content, don't ask the user to choose:** mystery/trick → Callum (husky, `[curious]`); life-hack/kitchen/DIY → Liam (energetic creator, `[casual] [excited] [cheerful]`). Render with your pick; offer alternates only if the user rejects it.
 - Audio sync from measured timestamps only; one source of truth (`script.ts` → `timeline.json`). Verify each voice take with ElevenLabs STT before building on it.

@@ -12,17 +12,17 @@ export const L1 = 0.34, L2 = 0.32; // upper arm, forearm
 export const ARM_W = [0.088, 0.078] as const; // box widths
 export const HIP: V3 = [0, 1.0, -0.74];
 export const TORSO = { size: [0.36, 0.56, 0.2] as V3, shoulder: [0.19, 0.45, 0] as V3 };
-export const HEAD = 0.24;
+export const HEAD = 0.31; // big toy head (thumbnail proportions)
 
 /* ---------------- hand geometry (right hand: +z fingers, +y back of hand, thumb at +x) ---------------- */
-export const PALM = { c: [0, 0, 0.048] as V3, s: [0.078, 0.026, 0.092] as V3 };
+export const PALM = { c: [0, 0, 0.048] as V3, s: [0.08, 0.031, 0.092] as V3 };
 const FINGERS = [
-  { x: 0.027, len: [0.032, 0.022, 0.018] },
-  { x: 0.009, len: [0.035, 0.024, 0.019] },
-  { x: -0.009, len: [0.032, 0.022, 0.018] },
-  { x: -0.027, len: [0.026, 0.018, 0.015] },
+  { x: 0.0288, len: [0.032, 0.022, 0.018] },
+  { x: 0.0096, len: [0.035, 0.024, 0.019] },
+  { x: -0.0096, len: [0.032, 0.022, 0.018] },
+  { x: -0.0288, len: [0.026, 0.018, 0.015] },
 ];
-export const FW = 0.0165; // finger box width/height
+export const FW = 0.0186; // finger box width/height (chunky toy fingers, ~0.6 mm apart)
 const THUMB = { base: [0.036, -0.006, 0.036] as V3, len: [0.033, 0.028, 0.023] };
 export type Pose = { f: number[][]; t: number[] }; // f: 4×3 curls; t: [yaw, pitch, flex1, flex2]
 export type Box = { c: V3; q: THREE.Quaternion; s: V3; tag: string };
@@ -40,7 +40,7 @@ export const handBoxes = (p: Pose): Box[] => {
     fg.len.forEach((l, j) => {
       ang += p.f[i][j];
       const q = qx(ang), d = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
-      out.push({ c: pos.clone().addScaledVector(d, l / 2).toArray() as V3, q, s: [FW - j * 0.0012, FW - j * 0.0012, l + 0.003], tag: `f${i}${j}` });
+      out.push({ c: pos.clone().addScaledVector(d, l / 2).toArray() as V3, q, s: [FW - j * 0.0011, FW - j * 0.0013, l + 0.003], tag: `f${i}${j}` });
       pos = pos.addScaledVector(d, l);
     });
   });
@@ -49,7 +49,7 @@ export const handBoxes = (p: Pose): Box[] => {
   THUMB.len.forEach((l, j) => {
     const q = q0.clone().multiply(qx(j === 0 ? 0 : j === 1 ? p.t[2] : p.t[2] + p.t[3]));
     const d = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
-    out.push({ c: pos.clone().addScaledVector(d, l / 2).toArray() as V3, q, s: [0.019 - j * 0.001, 0.018 - j * 0.001, l + 0.003], tag: `t${j}` });
+    out.push({ c: pos.clone().addScaledVector(d, l / 2).toArray() as V3, q, s: [0.022 - j * 0.0012, 0.02 - j * 0.0012, l + 0.003], tag: `t${j}` });
     pos = pos.addScaledVector(d, l);
   });
   return out;
@@ -123,7 +123,7 @@ const K = T_();
 // [rootX, lean, twist]
 const BODY: Key[] = [
   { g: 0, v: [0, 0.42, 0] }, { g: K.pinch - 40, v: [0, 0.5, 0] },
-  { g: K.cross0, v: [0, 0.5, 0] }, { g: K.cross1 - 10, v: [-0.06, 0.55, -0.2] }, { g: K.grab + 6, v: [-0.06, 0.55, -0.2] }, { g: K.lift0, v: [-0.05, 0.52, -0.2] },
+  { g: K.cross0, v: [0, 0.5, 0] }, { g: K.cross1 - 10, v: [-0.06, 0.55, -0.12] }, { g: K.grab + 6, v: [-0.06, 0.55, -0.12] }, { g: K.lift0, v: [-0.05, 0.52, -0.1] },
   { g: K.lift1, v: [-0.03, envB("LEAN_H", 0.12), 0] }, { g: Math.round((K.unc0 + K.unc1) / 2), v: [0.0, envB("LEAN_M", 0.28), 0.12] }, { g: K.unc1 + 6, v: [-0.03, envB("LEAN_H", 0.12), 0] }, { g: K.low0, v: [-0.04, envB("LEAN_H", 0.12), 0] }, { g: K.flip1, v: [-0.05, 0.45, 0] }, { g: F("rect") + 12, v: [-0.04, 0.45, 0] }, { g: F("end") - 4, v: [-0.02, 0.12, 0] }, { g: F("end") + 40, v: [-0.02, 0.12, 0] },
 ];
 export const body = (g: number) => {
@@ -134,6 +134,12 @@ export const body = (g: number) => {
   const q = qy(tw).multiply(qx(lean));
   const sh = (side: 1 | -1): V3 => v3([side * TORSO.shoulder[0], TORSO.shoulder[1], 0]).applyQuaternion(q).add(v3(hip)).toArray() as V3;
   return { hip, q, lean, tw, L: sh(1), R: sh(-1) };
+};
+
+/** head centre (world) at frame g — used to place / hide a first-person camera */
+export const headCenter = (g: number): V3 => {
+  const b = body(g);
+  return v3([0, TORSO.size[1] + 0.02 + HEAD / 2, 0.01]).applyQuaternion(b.q).add(v3(b.hip)).toArray() as V3;
 };
 
 /* ---------------- arms ---------------- */
@@ -219,7 +225,7 @@ const FREE: Record<"L" | "R", HKey[]> = {
     { g: K2.flat1, p: [-0.2, CT, -0.16] }, { g: K2.flat1 + 14, p: [-0.3, TOP + 0.04, -0.46] }, { g: K2.flat1 + 24, p: RESTR },
     { g: F("pinch0"), p: RESTR }, { g: K2.pinch - 14, p: near("R", 0, 0, 0.07) }, { g: K2.pinch - 4, p: near("R", 0, 0, 0.01) },
     { g: K2.rel0 + 6, p: near("R", 0, 1, 0.03) }, { g: K2.rel0 + 13, p: [XA - 0.05, TOP + 0.015, -0.535] },
-    { g: K2.re1 - 16, p: [XA - 0.05, TOP + 0.015, -0.535] }, { g: K2.re1 - 8, p: near("R", 1, 0, 0.05) }, { g: K2.re1 - 4, p: near("R", 1, 0, 0.01) },
+    { g: K2.re1 - 16, p: [XA - 0.05, TOP + 0.015, -0.535] }, { g: K2.re1 - 8, p: near("R", 1, 0, 0.025) }, { g: K2.re1 - 4, p: near("R", 1, 0, 0.01) },
     { g: HOLD.R[1][1], p: near("R", 1, 1, 0) }, { g: K2.lay + 10, p: near("R", 1, 1, 0.08) },
     { g: F("rect") - 8, p: [RC[0] - 0.105, RC[1] + 0.05, RC[2]] }, { g: F("rect"), p: [RC[0] - 0.105, RC[1], RC[2]] },
     { g: F("rect") + 5, p: [RC[0] - 0.105, RC[1] + 0.03, RC[2]] }, { g: F("rect") + 10, p: [RC[0] - 0.105, RC[1], RC[2]] },
@@ -303,7 +309,7 @@ export const handBase = (side: "L" | "R", g: number, cs: ClothState = clothState
     const Wh = v3(gr.I).sub(mirrorV(ih, left).applyQuaternion(qh)).toArray() as V3;
     holdInfo = { I: gr.I, gw: gw.clone().normalize() };
     // hover 6 cm back along the approach (up and out of the cloth), descend as hold → 1
-    const back = v3(gr.into).multiplyScalar(-1).add(new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(0.06 * (1 - hold));
+    const back = v3(gr.into).multiplyScalar(-1).add(new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(0.04 * (1 - hold));
     const Wa = v3(Wh).add(back).toArray() as V3;
     quat = fr.quat.clone().slerp(qh, ap);
     W = lerp3(fr.W, Wa, ap);
@@ -343,10 +349,13 @@ const handPen = (h: HandState, quat: THREE.Quaternion, W: V3, pts: V3[], I: V3) 
       const y = wc.y + (ax[0].y * sx * b0.s[0] + ax[1].y * sy * b0.s[1] + ax[2].y * sz * b0.s[2]) / 2;
       if (y < TOP + 0.002) p += TOP + 0.002 - y;
     }
+    // same rule as check-collisions: gripping digits may press ≤ 7 mm into held cloth within 3 cm of the grip
+    const gripDigit = h.hold > 0.5 && /^(t\d|f[01]\d|palm)$/.test(b0.tag);
     for (const pt of pts) {
       if (Math.abs(pt[0] - I[0]) > 0.16 || Math.abs(pt[1] - I[1]) > 0.16 || Math.abs(pt[2] - I[2]) > 0.16) continue;
       const d = new THREE.Vector3(pt[0] - wc.x, pt[1] - wc.y, pt[2] - wc.z);
-      const pen = Math.min(...ax.map((a, k) => b0.s[k] / 2 + 0.002 - Math.abs(d.dot(a))));
+      const near = gripDigit && Math.hypot(pt[0] - h.G[0], pt[1] - h.G[1], pt[2] - h.G[2]) < 0.03;
+      const pen = Math.min(...ax.map((a, k) => b0.s[k] / 2 + (near ? -0.006 : 0.002) - Math.abs(d.dot(a))));
       if (pen > 0) p += pen;
     }
   }
@@ -426,7 +435,7 @@ const rawPhi = (g: number): PhiSol => {
     let p = 0;
     for (const x of boxes) for (const q of cl) if (inBox(x, q)) p += 0.01;
     for (const x of boxes) for (const o of others) p += Math.max(0, overlap(x, o) + 0.014);
-    for (const o of core) p += Math.max(0, overlap(fore, o) + 0.014) + Math.max(0, overlap(boxes[0], o) + 0.006) * (o.tag === "head" ? 1 : 0);
+    for (const o of core) p += 3 * Math.max(0, overlap(fore, o) + 0.014) + Math.max(0, overlap(boxes[0], o) + 0.006) * (o.tag === "head" ? 1 : 0);
     return p;
   };
   const inv = b.q.clone().invert();

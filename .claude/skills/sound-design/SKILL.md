@@ -37,6 +37,8 @@ The user's verdict on 04 v1 (calm VO + soft bed + light foley) was "boring vibe"
 - **Reactions only go in measured narration pauses ≥ 0.3 s** (list them from `timeline.json` word gaps). Cap each with `until` + `fadeOut` so it ends before the narrator returns: hmm 0.42 s, huh 0.62 s, wait 1.0 s, whoa 0.66 s. Sync a matching face key and a look to camera on the same frame.
 - **Camera whooshes start 0.22 s before** the glide's cue and alternate pan ±0.35.
 - Pan small hand sounds toward the hand's side (±0.15–0.25), and reactions slightly off-centre (0.12).
+- **Foley follows the whole motion, not just the contact** (05): a continuous close-up layer (palms smoothing, a carried strip fluttering, cloth dragging over wood, a hanging sway, a lowering swish) 4–6 dB under the one-shots, capped with `until` + `fadeOut` so it stops when the motion stops. Add tiny details 8–10 dB under: fingertip taps just before a pinch, a fabric snap, a table creak on a lean/pat.
+- **Fewer, better whooshes:** pick the 5–6 biggest glides at −20…−21 and nudge each so no narration word starts within ±0.1 s of it (05 `camW`).
 
 ## 4. Levels that were approved (peak dBFS before mastering; voice normalised to −3 dBFS peak)
 | Sound | dB | Sound | dB |
@@ -56,11 +58,13 @@ Master: −14 LUFS, ≤ −1 dBTP (TypeScript lookahead limiter + ffmpeg `loudno
 - v3 ignores `speed`, so change the text to change length. The "…" pauses add a lot (04: 36.1 s vs the reference's 31.4 s for the same words).
 - **Verify every take with STT** (`stt-check.ts`, scribe_v1, LCS word diff) before building on it.
 - **Keep an approved take; don't regenerate it.** To add a line, generate only that line with the same voice and settings and splice it (`splice-hook.ts`): trim at the last character's end + 0.12 s, add a 0.18 s gap, concatenate, merge the alignment with the time shift, then STT the result. The user had approved the voice ("this sounds good"), and a new take would have changed it.
-- Reaction vocals: stability 0.0 gives the most expressive delivery. Prompts: `[confused] Hmm?` · `[confused] [surprised] Huh?` · `[confused] Wait... what?` · `[amazed] [excited] Whoa!`.
+- Reaction vocals: STT them too and retry on a mismatch (05: a "Hmm?" came back as Japanese "うん？"). Stability 0.0 gives the most expressive delivery. Prompts: `[confused] Hmm?` · `[confused] [surprised] Huh?` · `[confused] Wait... what?` · `[amazed] [excited] Whoa!`.
 
 ## 6. Prompts that worked (04)
 - Music: "Upbeat, energetic and fun instrumental for a viral TikTok life hack video. Punchy drums with claps, funky slap bass, bright plucky synth hook, playful percussion, confident groove that keeps driving, exciting and catchy, 120 BPM, G major, no vocals, consistent energy all the way through so it can sit under a voice over"
   - "Consistent energy" matters: the mix does the arc, so the track must not have its own drops.
+  - **Generated music can fade out early** even when the file is long enough (05: a 37 s track faded from ~31.5 s). Check its RMS across the full picture length; if it fades, re-splice a whole number of bars earlier with a 0.3 s crossfade (05 `mix.ts`).
+- Room bed (05): "Sunny afternoon indoor room ambience recorded near an open window: steady warm room tone, songbirds chirping in the garden outside, a soft breeze moving through tree leaves, faint distant suburban neighbourhood sounds, peaceful, continuous, no music, no voices" (22 s, loop). Words like "quiet / very faint" gave a near-silent file (RMS −72) — measure every bed before use. Layer two loops of different length so the bed never audibly repeats.
 - Hook hit: "Punchy modern trailer impact with a fast whoosh in, deep sub drop and bright snare crack, viral short video intro hit" (1.2 s).
 - Riser: "Exciting rising synth riser with building white noise sweep and accelerating drum roll, tension build up before a drop" (3.0 s).
 - Boom: "Big satisfying cinematic boom impact with a whoosh and sparkly shimmer tail, magic reveal moment, energetic" (1.6 s).

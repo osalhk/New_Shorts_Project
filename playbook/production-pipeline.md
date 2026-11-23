@@ -3,6 +3,7 @@
 ## 0. Plan
 - Brief: topic, the one mechanism to *show*, tone, length (35–41 s), voice.
 - Parallel planning by discipline (script/retention, camera/staging, audio sync), then merge into `docs/plan.md`.
+- Execution can also run as parallel agents (audio, picture, docs), each owning separate files (05).
 - Get user approval before building; work in milestones.
 
 ## 1. Script & voice — `scripts/coin/elevenlabs-tts.ts`
@@ -26,11 +27,15 @@
 - Camera keys interpolated in log space for distance/focal length; eased glides; mid keys to steer arcs.
 - Captions/overlays from `timeline.json`. Run `check-continuity.ts`.
 - Characters touching props or gesturing: follow the `character-hands` skill (`.claude/skills/character-hands`). Run `scripts/check-hands.ts` before every preview render.
+- Anything solid that touches (hands, arms, cloth, props): run the collision gates — `check-collisions.ts` (every frame: cloth↓table, cloth self-crossing, cloth in hand/arm/torso/head boxes, solids↓table, arm×arm, arm×torso/head, detach) and `check-motion.ts` (wrist pops). Must be clean before any video render; fix geometry, never loosen the checker (05).
+- Full every-frame checks take 11–19 min: start them in the background and do stills/renders meanwhile.
 - Framing loop: `remotion bundle` once → `remotion still build … --scale=0.4` at each beat → contact sheet → fix → only then a video render.
 
 ## 5. Review & render
-- Half-res preview render → 2 fps contact sheets (`scripts/contact_sheet.py`) → user review.
-- Final full-res render (see `rendering.md`) + `.srt` sidecar from caption pages.
+- Gates first: stills contact sheet at every beat → `check-hands` / `check-collisions` / `check-motion` clean.
+- Half-res preview render → 2 fps contact sheets (`scripts/contact_sheet.py`) → **user approval**.
+- Only after approval: final full-res render (see `rendering.md`) + `.srt` sidecar from caption pages.
+- Optional ending for how-to shorts: real-speed replay of the action in the claimed time; one shared `REPLAY` constant drives picture and mix (05).
 
 ## 6. Retro
 - Fill `NN-slug/LEARNINGS.md` Retro, promote general rules to root `LEARNINGS.md`, commit + push.

@@ -5,7 +5,7 @@
  */
 export const EP = "shirt";
 export const TAKE = "take-liam-1";
-export const OUTRO = 1.6;
+export const OUTRO = 4.4; // 1.6 s music outro + 2.8 s real-speed replay of the fold
 export const VOICES: Record<string, string> = { liam: "TX3LPaxmHKxFdv7VOQHJ", callum: "N2lVS1w4EtoT3dr4eOWO" };
 /** life hack → Liam (energetic creator) per the standing voice rule */
 export const VOICE = VOICES.liam;

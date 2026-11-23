@@ -85,7 +85,8 @@ const pages = PAGES.map((p, k) => {
   const ws = words.slice(i0, i1 + 1);
   const start = ws[0].start - 0.05;
   const nextStart = k + 1 < PAGES.length ? words[pageStarts[k + 1]].start - 0.05 : durationInFrames / FPS;
-  const end = nextStart - ws[ws.length - 1].end < 0.9 || k === PAGES.length - 1 ? nextStart : ws[ws.length - 1].end + 0.6;
+  // the last line clears 0.8 s after it is spoken (the replay follows without captions)
+  const end = k === PAGES.length - 1 ? ws[ws.length - 1].end + 0.8 : nextStart - ws[ws.length - 1].end < 0.9 ? nextStart : ws[ws.length - 1].end + 0.6;
   return {
     text: p.text,
     startFrame: fr(start),

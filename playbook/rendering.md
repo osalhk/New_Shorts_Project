@@ -20,6 +20,14 @@ On a machine without NVIDIA, pass `--gl=swangle` (software).
 - Heavy 3D scenes on a 2 GB GPU: use `--concurrency=1` (higher can overflow VRAM → tiled garbage frames — seen even at half-res in 02).
 - 02 pizza-box: half-res 734 frames ≈ 1 m 50 s at concurrency 1.
 - 03 matchstick (2 chars, 4 MacroHands, GpuFinish): half-res 966 frames ≈ 3 m at concurrency 1.
+- 05 toy-block shirt fold (per-frame cloth + clearance solvers): full-res 982 frames ≈ 6 min at concurrency 1; half-res ≈ 7 min when the CPU was shared with the collision checker. The bottleneck is per-frame CPU solver work, not the GPU (ANGLE on NVIDIA confirmed in Chrome).
+- Every-frame collision check (05, ~1000 f): 11–19 min → run it in the background, in parallel with renders/stills. Voxel stills at `--scale=0.4` ≈ 5–8 s each.
+
+## Render gates and order
+1. Stills contact sheet at every beat.
+2. `check-hands.ts` / `check-collisions.ts` / `check-motion.ts` clean (whichever the short has).
+3. Half-res preview (`--scale=0.5`) → user approval.
+4. Full-res final + `.srt`.
 
 ## Framing loop (fast, before any full render)
 ```bash

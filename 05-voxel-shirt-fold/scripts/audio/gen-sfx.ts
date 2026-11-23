@@ -33,7 +33,19 @@ const SFX: Record<string, { text: string; dur: number; loop?: boolean; inf?: num
   riser: { text: "Short tense cinematic riser building energy, airy whoosh rising in pitch, modern, clean, ends abruptly", dur: 2.0, inf: 0.7 },
   boom: { text: "Deep punchy cinematic boom impact with a short bright tail, satisfying reveal hit, modern, not comedic", dur: 1.4, inf: 0.7 },
   camWhoosh: { text: "Soft smooth airy camera swoosh, gentle transition whoosh, clean, short", dur: 0.8, inf: 0.7 },
+  rewind: { text: "Quick tape rewind zip, fast reverse whoosh rising in pitch, clean modern video transition into an instant replay, short, not cartoonish", dur: 0.7, inf: 0.75 },
   tick: { text: "Single crisp stopwatch click followed by a short soft bright ding, clean, modern", dur: 0.9, inf: 0.75 },
+  // --- v2 sound pass (2026-11-24): richer bed, continuous close-up cloth foley, small details, UI pop ---
+  room: { text: "Sunny afternoon indoor room ambience recorded near an open window: steady warm room tone, songbirds chirping in the garden outside, a soft breeze moving through tree leaves, faint distant suburban neighbourhood sounds, peaceful, continuous, no music, no voices", dur: 22, loop: true, inf: 0.6 },
+  smooth: { text: "Two palms slowly smoothing a cotton T-shirt flat on a wooden table, continuous soft brushing fabric swipes, close up ASMR, gentle", dur: 1.8, inf: 0.8 },
+  flutter: { text: "A strip of cotton T-shirt fabric carried through the air in an arc, continuous soft fabric slide and gentle flutter, close up ASMR", dur: 2.4, inf: 0.8 },
+  tableDrag: { text: "The end of a cotton T-shirt dragging across a smooth wooden table surface as it is pulled up, soft continuous fabric-on-wood slide, close up ASMR", dur: 1.6, inf: 0.8 },
+  hang: { text: "A folded cotton T-shirt hanging in the air and gently swaying, very soft slow fabric flutter and rustle, close up ASMR, quiet", dur: 1.6, inf: 0.8 },
+  lower: { text: "A folded cotton T-shirt slowly lowered and flipped over onto a table, long soft fabric swish and rustle, close up ASMR", dur: 3.0, inf: 0.8 },
+  tap: { text: "Fingertips lightly touching down on a wooden table, tiny soft muted wood tap, close up ASMR", dur: 0.5, inf: 0.85 },
+  creak: { text: "Very subtle soft creak of a sturdy wooden table as someone leans on it, short, quiet, close up", dur: 0.8, inf: 0.8 },
+  snap: { text: "Tiny crisp cotton fabric snap as fingers pinch and tighten a fold of a T-shirt, close up ASMR", dur: 0.5, inf: 0.85 },
+  pop: { text: "Soft clean bubbly pop with a tiny bright sparkle shimmer, a text sticker appearing on screen, modern UI, short, not cartoonish", dur: 0.6, inf: 0.75 },
 };
 
 /** bright creator life-hack bed (02 family), warm and steady so the mix can automate it */
@@ -44,10 +56,13 @@ const ff = (src: string, dst: string) => {
   const FF = path.join(root, "node_modules/@remotion/compositor-linux-x64-gnu");
   execFileSync(path.join(FF, "ffmpeg"), ["-hide_banner", "-loglevel", "error", "-y", "-i", src, "-ac", "2", "-ar", "48000", "-c:a", "pcm_s16le", dst], { env: { ...process.env, LD_LIBRARY_PATH: FF } });
 };
-const post = async (url: string, body: unknown) => {
-  const r = await fetch(url, { method: "POST", headers: { "xi-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
-  return Buffer.from(await r.arrayBuffer());
+const post = async (url: string, body: unknown): Promise<Buffer> => {
+  for (let tries = 0; ; tries++) {
+    const r = await fetch(url, { method: "POST", headers: { "xi-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.status === 429 && tries < 6) { await new Promise((ok) => setTimeout(ok, 30000)); continue; } // concurrency / system_busy
+    if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+    return Buffer.from(await r.arrayBuffer());
+  }
 };
 
 (async () => {

@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readWav, writeWav } from "./wav";
 import { EP } from "../../src/episodes/shirt/script";
+import { REPLAY, replayReal } from "../../src/episodes/shirt/layout";
 
 const root = path.resolve(__dirname, "../..");
 const pub = path.join(root, `public/${EP}`);
@@ -102,43 +103,109 @@ for (const w of TL.words as { start: number; end: number }[]) {
   for (let i = a; i < b; i++) speech[i] = 1;
 }
 
+/* character reactions (gen-reactions.ts, Chris): only in measured narration pauses ≥ 0.3 s; each capped so it ends
+   ≥ 0.15 s before the narrator's next word. Built before the buses so the music/ambience can make room for them. */
+const W = TL.words as { text: string; start: number; end: number }[];
+const wordEnd = (txt: string, occ = 1) => W.filter((w) => w.text.toLowerCase().replace(/[^a-z]/g, "") === txt)[occ - 1].end;
+const nextWord = (t: number) => W.find((w) => w.start > t)?.start ?? DUR;
+const REACT: { id: string; t: number; db: number; cap: number }[] = [
+  { id: "hmm", t: wordEnd("seconds", 1) + 0.08, db: -10, cap: 0.5 }, // skeptical "Hmm?" after the hook claim (gap 0.77 s)
+  { id: "whoa", t: wordEnd("midair") + 0.2, db: -9, cap: 0.8 }, // impressed after the mid-air boom (gap 1.57 s)
+  { id: "nice", t: REPLAY.r1 / TL.fps + 0.3, db: -10, cap: 0.75 }, // satisfied, after the real-speed replay lands
+].map((r) => ({ ...r, cap: Math.min(r.cap, nextWord(r.t) - r.t - 0.15) }));
+for (const r of REACT) {
+  console.log(`reaction ${r.id} @ ${r.t.toFixed(2)} s, cap ${r.cap.toFixed(2)} s → ends ${(r.t + r.cap).toFixed(2)}, next word ${nextWord(r.t).toFixed(2)}`);
+  if (r.cap < 0.3) throw new Error(`reaction ${r.id}: pause too short (${r.cap.toFixed(2)} s)`);
+  const a = Math.round((r.t - 0.05) * SR), b = Math.min(N, Math.round((r.t + r.cap + 0.1) * SR));
+  for (let i = a; i < b; i++) speech[i] = Math.max(speech[i], 0.5); // 0.5 = reaction (lighter duck than narration)
+}
+
 /* ---------------- stereo buses ---------------- */
 const L = { amb: new Float32Array(N), mus: new Float32Array(N), sfx: new Float32Array(N) };
 const R = { amb: new Float32Array(N), mus: new Float32Array(N), sfx: new Float32Array(N) };
 
-/* ambience: seamless loop, RMS -42 dBFS, dips during the slow slide so the scrape reads */
+/* ambience: two seamless loops of different lengths (22 s sunny room tone + 18 s birds/breeze) so the bed never audibly
+   repeats; HPF 70 Hz keeps rumble out of the voice; total RMS ≈ −44 dBFS; a gentle 2 dB dip under speech/reactions. */
 {
-  const a = load("ambience");
-  const g0 = db(-42) / rmsOf(a.data);
-  const len = a.chans[0].length, xf = Math.round(0.5 * SR);
-  const gA = auto([[0, 1], [DUR, 1]]);
-  for (let i = 0; i < N; i++) {
-    const k = i % (len - xf), fade = k < xf && i >= len - xf ? k / xf : 1;
-    const tail = k < xf && i >= len - xf ? 1 - fade : 0;
-    for (const [c, bus] of [[0, L.amb], [1, R.amb]] as const) {
-      const ch = a.chans[Math.min(c, a.ch - 1)];
-      bus[i] = g0 * gA[i] * (ch[k] * fade + (tail ? ch[k + len - xf] * tail : 0));
+  const amb = (id: string, rmsDb: number) => {
+    const a = load(id);
+    const g0 = db(rmsDb) / rmsOf(a.data);
+    const len = a.chans[0].length, xf = Math.round(0.5 * SR);
+    const out = [new Float32Array(N), new Float32Array(N)];
+    for (let i = 0; i < N; i++) {
+      const k = i % (len - xf), fade = k < xf && i >= len - xf ? k / xf : 1;
+      const tail = k < xf && i >= len - xf ? 1 - fade : 0;
+      for (const c of [0, 1]) {
+        const ch = a.chans[Math.min(c, a.ch - 1)];
+        out[c][i] = g0 * (ch[k] * fade + (tail ? ch[k + len - xf] * tail : 0));
+      }
     }
+    return out.map((x) => biquad(x, "hp", 70));
+  };
+  const room = amb("room", -45), birds = amb("ambience", -48);
+  let d = 1;
+  const at = Math.exp(-1 / (0.15 * SR)), rl = Math.exp(-1 / (0.6 * SR));
+  for (let i = 0; i < N; i++) {
+    const tgt = speech[i] ? db(-2) : 1;
+    d = tgt < d ? at * d + (1 - at) * tgt : rl * d + (1 - rl) * tgt;
+    L.amb[i] = (room[0][i] + birds[0][i]) * d;
+    R.amb[i] = (room[1][i] + birds[1][i]) * d;
   }
+  console.log(`ambience RMS ${(20 * Math.log10(rmsOf(L.amb))).toFixed(1)} dBFS (L)`);
 }
 
 /* music: arranged by gain + lowpass automation, ducked from the speech mask */
 {
   const m = load("music");
+  // The generated track fades out by itself from ~31.5 s (RMS −18 → −49 dBFS by 34 s), which killed the bed under the
+  // real-speed replay. Re-splice: from SPLICE on, play the track again from a whole number of bars earlier (lag found by
+  // onset-envelope autocorrelation, refined at sample level), 0.3 s equal-power crossfade. The mix's own gArc does the outro.
+  {
+    const SPLICE = 30.6, XF = 0.3;
+    const H = Math.round(0.002 * SR), a = m.data, env = new Float32Array(Math.floor(a.length / H));
+    for (let k = 0; k < env.length; k++) { let s = 0; for (let i = 0; i < H; i++) s += Math.abs(a[k * H + i]); env[k] = s / H; }
+    const on = env.map((x, k) => (k ? Math.max(0, x - env[k - 1]) : 0));
+    const k0 = Math.round((SPLICE - 5) / 0.002), k1 = Math.round(SPLICE / 0.002);
+    let best = 0, bestC = -1;
+    for (let lag = Math.round(8 / 0.002); lag < Math.round(12 / 0.002); lag++) {
+      let sxy = 0, sxx = 0, syy = 0;
+      for (let k = k0; k < k1; k++) { sxy += on[k] * on[k - lag]; sxx += on[k] ** 2; syy += on[k - lag] ** 2; }
+      const c = sxy / Math.sqrt(sxx * syy); if (c > bestC) { bestC = c; best = lag; }
+    }
+    let lagS = best * H, bestW = -Infinity;
+    const i0 = Math.round(SPLICE * SR), W = Math.round(XF * SR);
+    for (let d = -H * 2; d <= H * 2; d++) { let c = 0; for (let i = 0; i < W; i += 2) c += a[i0 + i] * a[i0 + i - best * H - d]; if (c > bestW) { bestW = c; lagS = best * H + d; } }
+    console.log(`music re-splice at ${SPLICE}s: loop back ${(lagS / SR).toFixed(3)} s (onset corr ${bestC.toFixed(2)})`);
+    m.chans = m.chans.map((ch) => {
+      const out = new Float32Array(Math.max(ch.length, N));
+      for (let i = 0; i < out.length; i++) {
+        const t = i - i0, src = i - lagS;
+        const B = src < ch.length ? ch[src] : 0;
+        if (t < 0) out[i] = ch[i] ?? 0;
+        else if (t < W) { const x = t / W; out[i] = (ch[i] ?? 0) * Math.cos((x * Math.PI) / 2) + B * Math.sin((x * Math.PI) / 2); }
+        else out[i] = B;
+      }
+      return out;
+    });
+    m.data = m.chans[0].map((_, i) => m.chans.reduce((s, c) => s + c[i], 0) / m.chans.length);
+  }
   const g0 = db(-25) / rmsOf(m.data.subarray(0, Math.min(m.data.length, N)));
   // bright bed: full under the hook, steady under steps, a breath before the mid-air flip (lift → air),
   // lifts on the payoff, outro fade.
   const lift = E("lift"), air = E("air"), rect = E("rect");
   const gArc = auto([
     [0, 1.0], [lift - 0.1, 0.92], [lift + 0.5, 0.3], [air - 0.03, 0.22], [air, 1.2], [air + 1.2, 1.0],
-    [rect - 0.1, 0.95], [rect + 0.3, 1.15], [DUR - 1.0, 1.1], [DUR - 0.05, 0], [DUR, 0],
+    [rect - 0.1, 0.95], [rect + 0.3, 1.15],
+    // replay: bed keeps going but sits back ~2 dB so the sped-up foley reads, swells again as it lands
+    [REPLAY.r0 / TL.fps - 0.1, 1.1], [REPLAY.r0 / TL.fps + 0.15, 0.85], [REPLAY.r1 / TL.fps - 0.05, 0.85], [REPLAY.r1 / TL.fps + 0.25, 1.1],
+    [DUR - 1.0, 1.1], [DUR - 0.05, 0], [DUR, 0],
   ]);
   const lpHz = auto([[0, 16000], [lift + 0.2, 16000], [lift + 0.6, 500], [air - 0.02, 500], [air, 16000], [DUR, 16000]]);
   let duck = 1;
   const at = Math.exp(-1 / (0.04 * SR)), rl = Math.exp(-1 / (0.35 * SR));
   const lp = [0, 0], lp2 = [0, 0];
   for (let i = 0; i < N; i++) {
-    const tgt = speech[i] ? db(-9) : 1;
+    const tgt = speech[i] === 1 ? db(-9) : speech[i] ? db(-5) : 1;
     duck = tgt < duck ? at * duck + (1 - at) * tgt : rl * duck + (1 - rl) * tgt;
     const a1 = 1 - Math.exp((-TAU * lpHz[i]) / SR);
     for (const c of [0, 1]) {
@@ -174,7 +241,7 @@ const place = (id: string, t: number, peakDb: number, opt: { rate?: number; pan?
   }
 };
 const LEVEL: Record<string, number> = {
-  whoosh: -17, flat: -15, lineA: -22, lineB: -21, pinch: -15, grip: -15, drag: -17, grab: -14, lift: -15, flap: -11, touch: -17, lay: -12, pat: -14, chime: -18, tick: -16,
+  whoosh: -17, flat: -16, lineA: -22, lineB: -21, pinch: -15, grip: -15, drag: -17, grab: -14, lift: -15, flap: -11, touch: -17, lay: -12, pat: -14, chime: -18, tick: -16,
 };
 const OPT: Record<string, Parameters<typeof place>[3]> = {
   // the drag runs from the cross-over start until the hand lands on the hem
@@ -185,15 +252,47 @@ for (const [, ev] of Object.entries(TL.events) as [string, { contact: number; sf
   if (!ev.sfx || !(ev.sfx in LEVEL)) continue;
   place(ev.sfx, ev.contact / TL.fps, LEVEL[ev.sfx], OPT[ev.sfx] ?? {});
 }
+const Fs = (f: number) => f / TL.fps;
+// --- continuous close-up cloth foley under each motion; `until` + fadeOut stop it when the motion stops ---
+place("smooth", Fs(TL.events.flat.anticip - 8), -19, { until: Fs(146) - Fs(TL.events.flat.anticip - 8), fadeOut: 0.25 }); // palms smooth ~f106→146
+place("flutter", E("cross0") + 0.12, -21, { until: E("grab") - E("cross0") - 0.15, fadeOut: 0.35, pan: 0.1 }); // carried shoulder strip
+place("tableDrag", E("lift") - 0.07, -19, { until: Fs(600) - E("lift"), fadeOut: 0.3, pan: 0.05 }); // far end drags over the wood
+place("hang", E("air") + 0.25, -22, { until: Fs(720) - E("air") - 0.25, fadeOut: 0.3 }); // hangs and sways, under the boom tail
+place("lower", E("sleeve0") + 0.05, -22, { until: E("lay") - E("sleeve0") - 0.1, fadeOut: 0.4 }); // lowering + flip swish
+// --- small details ---
+place("tap", E("pinch") - 0.12, -23, { pan: -0.15 }); // fingertips meet the table just before the pinch closes
+place("snap", E("pinch") + 0.02, -19, { pan: -0.15 }); // tiny fabric snap as the pinch tightens
+place("tap", E("grab") - 0.1, -24, { pan: -0.1 }); // fingertips land at the hem
+place("creak", Fs(TL.events.uncross.contact + 18), -24, { pan: 0.1 }); // folder leans in at mid-swap
+place("creak", E("rect") + 0.05, -25, { pan: -0.1 }); // palm pats press the table
+// --- overlay UI: soft pop/sparkle when the "2 SECONDS" stamp appears (hook f47 = twoA − 4, payoff twoB); line glows above ---
+place("pop", Fs(TL.events.twoA.contact - 4), -17, { pan: -0.1 });
+place("pop", E("twoB"), -18, { pan: 0.1 });
+// --- reactions ---
+for (const r of REACT) place(r.id, r.t, r.db, { until: r.cap, fadeOut: 0.12, pan: 0.12 });
 // the uncross swish builds INTO the mid-air flap (ends on it)
 place("whoosh", E("air") - 0.02, -15, { endAt: true, rate: 0.85 });
 // energy arc (sound-design skill): riser builds through "uncross your arms…" and ENDS on a boom as it folds in mid-air
 place("riser", E("air") - 0.02, -13, { endAt: true });
 place("boom", E("air"), -9);
-// a soft whoosh on each big camera glide (pan alternates)
-[[E("lineA") - 0.35, -0.35], [E("pinch0") + 0.6, 0.35], [E("lift") + 0.1, -0.35], [E("touch") + 0.1, 0.35], [E("rect") - 0.5, -0.35]].forEach(([t, pn]) => place("camWhoosh", t, -21, { pan: pn }));
+// a soft whoosh on the 5 biggest camera glides (POV swing f147 — 4 f early so it clears the lineA glow, swing-down f424, rise to front f568, drop to low front
+// f760, rise to top-down f860); pan alternates; nudged earlier until no narration word starts within ±0.1 s of it
+const camW = (f: number) => { let t = Fs(f); while (W.some((w) => Math.abs(w.start - t) < 0.1)) t -= 0.02; return t; };
+[[143, -0.35, -20], [426, 0.35, -21], [568, -0.35, -20], [760, 0.35, -21], [858, -0.35, -21]].forEach(([f, pn, d]) => place("camWhoosh", camW(f), d, { pan: pn }));
 // flip swish ends as the shirt lands over the sleeve
 place("whoosh", E("lay") - 0.03, -19, { endAt: true });
+
+// real-speed replay after the last line (~7.5x): rewind zip INTO it, stopwatch click at its start,
+// sped-up foley on the key replayed moments, success chime as it lands. ≤ 6 sounds, picture frames via replayReal.
+{
+  const R0 = REPLAY.r0 / TL.fps, RT = (k: string) => replayReal(TL.events[k].contact) / TL.fps;
+  place("rewind", R0, -11, { endAt: true, pan: -0.2 });
+  place("tick", R0, -14, { until: 0.22, fadeOut: 0.08 });
+  place("grab", RT("grab"), -13, { rate: 1.35, pan: -0.1 });
+  place("flap", RT("air"), -9, { rate: 1.3 });
+  place("lay", RT("lay"), -11, { rate: 1.2 });
+  place("chime", RT("lay") + 0.05, -13, { pan: 0.12 });
+}
 
 /* ---------------- premix + master ---------------- */
 const mixL = new Float32Array(N), mixR = new Float32Array(N);

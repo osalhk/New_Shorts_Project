@@ -117,7 +117,7 @@ export const T_ = () => {
     flat0: F("flat") - 14, flat1: F("flat") + 26,
     pinch: F("pinch"), grip: F("grip"), cross0: F("cross0") + 2, cross1: F("grab") - 14, grab: F("grab"),
     // the pinch hand slips out (low, toward the body) while the shoulder strip sweeps over, then re-pinches the stack
-    rel0: F("cross0") + 4, re1: F("grab") - 6,
+    rel0: F("cross0") + 4, re1: F("grab") + 12,
     lift0: lift - 2, lift1: unc + 4, unc0: unc, unc1: Math.round((unc + air) / 2) + 6, air,
     low0: sl - 4, touch, low1: flip, flip0: flip, flip1: lay, lay,
   };
@@ -163,7 +163,7 @@ const clothState0 = (g: number): ClothState => {
   const yaw = UNC.dir * Math.PI * pr(g, K.unc0, K.unc1);
   const roll = UNC.roll * Math.sin(Math.PI * clamp((g - K.unc0) / (K.unc1 - K.unc0)));
   const startQ: V3 = [BM[0], BM[1], BM[2]];
-  const toHang = pr(g, (K.lift0 + K.unc0) / 2, K.unc1);
+  const toHang = pr(g, K.lift0 + 8, K.unc1);
   let q: V3 = [startQ[0] + (HANG_Q[0] - startQ[0]) * toHang, startQ[1] + (HANG_Q[1] - startQ[1]) * up, startQ[2] + (HANG_Q[2] - startQ[2]) * toHang];
   // lower to the drop point, the loose sleeve meets the table first
   const low = pr(g, K.low0, K.low1);
@@ -183,7 +183,9 @@ const clothState0 = (g: number): ClothState => {
     s.beta = a + b;
     // the loose sleeve strip folds under only as far as the table forces it
     s.gamma = 0;
-    if (!ok(s, STRIP)) s.gamma = Math.PI / 2 - bisect(0, Math.PI / 2, (x) => ok({ ...s, gamma: Math.PI / 2 - x }, STRIP));
+    // (only while lowering onto the table; while lifting, the strip drags flat — and a strip that is already
+    // resting at table height must never be 'solved' by folding it down through the table)
+    if (g >= K.low0 && !ok(s, STRIP) && ok({ ...s, gamma: Math.PI / 2 }, STRIP)) s.gamma = Math.PI / 2 - bisect(0, Math.PI / 2, (x) => ok({ ...s, gamma: Math.PI / 2 - x }, STRIP));
     s.gamma = Math.min(Math.PI / 2, s.gamma);
     return s;
   }
