@@ -13,6 +13,7 @@ Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned),
 | 02 | [02-pizza-box-fridge](02-pizza-box-fridge/) | Fold the pizza box into plates + a wedge that fits the fridge | Approved (3D cartoon, v1, Liam) | `PizzaBox` |
 | 03 | [03-matchstick-square](03-matchstick-square/) | Move one match: turn the plus into a (tiny) square | Final rendered (3D cartoon, v4, Callum) | `Matchstick` |
 | 04 | [04-shirt-fold](04-shirt-fold/) | Fold a shirt in 2 seconds (reference re-creation) | Test video — awaiting approval (Liam + Theo reactions) | `ShirtFold` |
+| 05 | [05-voxel-shirt-fold](05-voxel-shirt-fold/) | 2-second shirt fold in a voxel world (shader-lit, no interpenetration) | Audio approved (Liam) → blocking | `Shirt` |
 
 ## Quick start (any short)
 
