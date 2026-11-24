@@ -26,6 +26,14 @@ export type Look = {
   brow?: string;
   /** tracksuit trim colour: front zip, side stripes and a tiny whistle */
   trim?: string;
+  /** 06 costumes: a hat replaces the hair style with short hair under the hat */
+  hat?: "straw" | "sheriff" | "wig" | "top" | "cap" | "bonnet";
+  hatColor?: string;
+  hatBand?: string;
+  /** long coat: coat-coloured skirt panels below the waist + lapels */
+  coat?: string;
+  badge?: boolean;
+  mustache?: string;
 };
 
 export const LOOKS: Record<CharacterId, Look> = {
@@ -127,6 +135,37 @@ export const LOOKS: Record<CharacterId, Look> = {
     hairStyle: "puff",
     bag: "#e2a93b",
   },
+  /* ---- 06 sheriff-notch cast: Jo = the farmer, Rafi = the sheriff (same faces as coin-toss) ---- */
+  farmer: {
+    skin: "#7a4b2e", skinShade: "#653d25", shirt: "#e86a50", pants: "#5a4632", shoes: "#3b2a20", hair: "#24160f",
+    hairStyle: "puff", scarf: "#3f8f5a", hat: "straw", hatColor: "#e3c275", hatBand: "#e2a93b",
+  },
+  sheriff: {
+    skin: "#c98e64", skinShade: "#b07650", shirt: "#2f6b45", pants: "#2c3f63", shoes: "#2a1d14", hair: "#3a2414",
+    hairStyle: "curls", brow: "#3a2414", hat: "sheriff", hatColor: "#7a4a26", hatBand: "#3a2414", coat: "#a8322d",
+    badge: true, mustache: "#3a2414",
+  },
+  judge: {
+    skin: "#f0c4a0", skinShade: "#d9a582", shirt: "#1f1d24", inner: "#f4f1ea", pants: "#1f1d24", shoes: "#141218",
+    hair: "#ecebe6", glasses: "#c9a23a", hat: "wig", hatColor: "#ecebe6", coat: "#1f1d24", brow: "#9a958c",
+  },
+  wife: {
+    skin: "#7a4b2e", skinShade: "#653d25", shirt: "#6d3a73", inner: "#f1e6cf", pants: "#4a3550", shoes: "#3b2a20",
+    hair: "#17100c", hairStyle: "bob", hat: "bonnet", hatColor: "#f1e6cf", brow: "#17100c",
+  },
+  kid: {
+    skin: "#8a5536", skinShade: "#714329", shirt: "#e2a93b", pants: "#3a3d44", shoes: "#2a2a2e", hair: "#1b120d",
+    hairStyle: "curls", scarf: "#c0392b",
+  },
+  clerk: {
+    skin: "#f0c4a0", skinShade: "#d9a582", shirt: "#2b2f3a", inner: "#f1e6cf", pants: "#2b2f3a", shoes: "#141218",
+    hair: "#8a3a1a", hairStyle: "tufts", glasses: "#1f2328", hat: "top", hatColor: "#1d1d22", hatBand: "#8a2a2a",
+    brow: "#8a3a1a", mustache: "#8a3a1a",
+  },
+  vil1: { skin: "#9a6240", skinShade: "#7d4c31", shirt: "#2a8c8c", pants: "#2b3550", shoes: "#3b2a20", hair: "#24160f", hairStyle: "sidesweep", hat: "cap", hatColor: "#5a6b3a" },
+  vil2: { skin: "#f0c4a0", skinShade: "#d9a582", shirt: "#b8553a", pants: "#4a3a2a", shoes: "#3b2a20", hair: "#c4572a", hairStyle: "tufts", hat: "bonnet", hatColor: "#e9dcc0", brow: "#8a3a1a" },
+  vil3: { skin: "#6f4127", skinShade: "#5a3420", shirt: "#3f5f9a", pants: "#2a2d36", shoes: "#33363d", hair: "#17100c", hairStyle: "bob", brow: "#17100c" },
+  vil4: { skin: "#c98e64", skinShade: "#b07650", shirt: "#7a6a3a", pants: "#3a3d44", shoes: "#2a2a2e", hair: "#4a3020", hairStyle: "curls", hat: "straw", hatColor: "#cfae62", mustache: "#4a3020" },
 };
 
 const Mat: React.FC<{ c: string; rough?: number; emissive?: string; ei?: number }> = ({
@@ -247,6 +286,71 @@ const Seg: React.FC<{ a: Vec3; b: Vec3; w: number; c: string; children?: React.R
       </RoundedBox>
       <group position={[0, -l, 0]}>{children}</group>
     </group>
+  );
+};
+
+/** 06 costume hats (head-local; the head box spans y 0..0.6, face at +z) */
+const Hat: React.FC<{ look: Look }> = ({ look }) => {
+  const c = look.hatColor ?? "#7a4a26", band = look.hatBand ?? "#3a2414";
+  const shortHair = (
+    <>
+      <Box s={[0.66, 0.28, 0.12]} p={[0, 0.45, -0.26]} c={look.hair} round={0.05} />
+      <Box s={[0.06, 0.2, 0.3]} p={[0.33, 0.46, -0.08]} c={look.hair} round={0.03} />
+      <Box s={[0.06, 0.2, 0.3]} p={[-0.33, 0.46, -0.08]} c={look.hair} round={0.03} />
+    </>
+  );
+  if (look.hat === "wig")
+    return (
+      <>
+        <Box s={[0.74, 0.2, 0.66]} p={[0, 0.66, -0.03]} c={c} round={0.09} />
+        {[-1, 1].flatMap((sd) => [0.5, 0.34, 0.18].map((y, i) => <Box key={`${sd}${i}`} s={[0.12, 0.15, 0.4]} p={[0.37 * sd, y, -0.08]} c={c} round={0.06} />))}
+        <Box s={[0.7, 0.5, 0.14]} p={[0, 0.36, -0.3]} c={c} round={0.06} />
+      </>
+    );
+  if (look.hat === "top")
+    return (
+      <>
+        {shortHair}
+        <Box s={[0.8, 0.04, 0.74]} p={[0, 0.63, 0]} c={c} round={0.015} />
+        <Box s={[0.56, 0.42, 0.52]} p={[0, 0.85, 0]} c={c} round={0.04} />
+        <Box s={[0.57, 0.07, 0.53]} p={[0, 0.68, 0]} c={band} round={0.02} />
+      </>
+    );
+  if (look.hat === "cap")
+    return (
+      <>
+        {shortHair}
+        <Box s={[0.7, 0.16, 0.64]} p={[0, 0.66, -0.02]} c={c} round={0.07} />
+        <Box s={[0.5, 0.03, 0.2]} p={[0, 0.6, 0.38]} r={[0.15, 0, 0]} c={c} round={0.01} />
+      </>
+    );
+  if (look.hat === "bonnet")
+    return (
+      <>
+        <Box s={[0.74, 0.22, 0.6]} p={[0, 0.64, -0.06]} c={c} round={0.09} />
+        <Box s={[0.08, 0.42, 0.56]} p={[0.36, 0.42, -0.05]} c={c} round={0.04} />
+        <Box s={[0.08, 0.42, 0.56]} p={[-0.36, 0.42, -0.05]} c={c} round={0.04} />
+        <Box s={[0.7, 0.4, 0.1]} p={[0, 0.42, -0.31]} c={c} round={0.04} />
+      </>
+    );
+  // straw (farmer) / sheriff: wide brim + crown; the sheriff's brim curls up at the sides
+  const sheriff = look.hat === "sheriff";
+  return (
+    <>
+      {shortHair}
+      <Box s={[1.02, 0.045, 0.94]} p={[0, 0.62, 0.02]} c={c} round={0.02} rough={sheriff ? 0.7 : 0.9} />
+      {sheriff ? (
+        <>
+          <Box s={[0.16, 0.04, 0.86]} p={[0.5, 0.68, 0.02]} r={[0, 0, 0.55]} c={c} round={0.015} />
+          <Box s={[0.16, 0.04, 0.86]} p={[-0.5, 0.68, 0.02]} r={[0, 0, -0.55]} c={c} round={0.015} />
+          <Box s={[0.6, 0.3, 0.56]} p={[0, 0.8, 0]} c={c} round={0.08} />
+          <Box s={[0.18, 0.05, 0.5]} p={[0, 0.955, 0]} c={band} round={0.02} />
+        </>
+      ) : (
+        <Box s={[0.62, 0.24, 0.58]} p={[0, 0.76, 0]} c={c} round={0.1} rough={0.9} />
+      )}
+      <Box s={sheriff ? [0.62, 0.07, 0.58] : [0.64, 0.07, 0.6]} p={[0, 0.67, 0]} c={band} round={0.02} />
+    </>
   );
 };
 
@@ -384,7 +488,7 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
     // keep the foot roughly flat on the ground
     const footRot = -(hx + kn);
     return (
-      <group position={[0.15 * side, 0, 0]} rotation={[hx, 0, 0]}>
+      <group position={[0.15 * side, 0, 0]} rotation={[hx, 0, (pose.hipSpread ?? 0) * side]}>
         <Box s={[0.21, LEG.thigh + 0.04, 0.23]} p={[0, -LEG.thigh / 2, 0]} c={look.pants} round={0.05} />
         <group position={[0, -LEG.thigh, 0]} rotation={[kn, 0, 0]}>
           <Box s={[0.19, LEG.shin + 0.02, 0.2]} p={[0, -LEG.shin / 2, 0]} c={look.pants} round={0.05} />
@@ -499,6 +603,27 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
         <group rotation={[pose.lean + expr.lean - expr.recoil, pose.twist, 0]}>
           {/* torso */}
           <Box s={[0.58, 0.62, 0.32]} p={[0, 0.36, 0]} c={look.shirt} round={0.06} />
+          {look.coat ? (
+            <>
+              {/* coat: front panels over the shirt (shirt shows as a strip), skirt below the waist */}
+              <Box s={[0.22, 0.6, 0.34]} p={[0.19, 0.36, 0]} c={look.coat} round={0.04} rough={0.6} />
+              <Box s={[0.22, 0.6, 0.34]} p={[-0.19, 0.36, 0]} c={look.coat} round={0.04} rough={0.6} />
+              <Box s={[0.6, 0.6, 0.12]} p={[0, 0.36, -0.12]} c={look.coat} round={0.04} rough={0.6} />
+              <Box s={[0.26, 0.3, 0.08]} p={[0.16, -0.12, 0.13]} r={[0.12, 0, 0.06]} c={look.coat} round={0.03} rough={0.6} />
+              <Box s={[0.26, 0.3, 0.08]} p={[-0.16, -0.12, 0.13]} r={[0.12, 0, -0.06]} c={look.coat} round={0.03} rough={0.6} />
+              <Box s={[0.6, 0.34, 0.08]} p={[0, -0.13, -0.15]} r={[-0.12, 0, 0]} c={look.coat} round={0.03} rough={0.6} />
+              <Box s={[0.045, 0.6, 0.02]} p={[0.085, 0.36, 0.175]} c={"#e0b64a"} rough={0.35} />
+              <Box s={[0.045, 0.6, 0.02]} p={[-0.085, 0.36, 0.175]} c={"#e0b64a"} rough={0.35} />
+            </>
+          ) : null}
+          {look.badge ? (
+            <group position={[0.19, 0.48, 0.18]}>
+              {[0, 1, 2, 3, 4].map((k) => (
+                <Box key={k} s={[0.035, 0.1, 0.02]} p={[Math.sin((k * Math.PI * 2) / 5) * 0.035, Math.cos((k * Math.PI * 2) / 5) * 0.035, 0]} r={[0, 0, (-k * Math.PI * 2) / 5]} c={"#ffd23f"} rough={0.25} shadow={false} />
+              ))}
+              <Box s={[0.06, 0.06, 0.025]} p={[0, 0, 0.002]} c={"#ffd23f"} rough={0.25} shadow={false} />
+            </group>
+          ) : null}
           {look.vest ? (
             <>
               <Box s={[0.21, 0.56, 0.35]} p={[0.18, 0.36, 0]} c={look.vest} round={0.04} rough={0.6} />
@@ -601,7 +726,13 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
               ))}
             </group>
             {glasses}
-            {hairAndHat}
+            {look.hat ? <Hat look={look} /> : hairAndHat}
+            {look.mustache ? (
+              <group position={[0, 0.195, FACE_Z + 0.02]}>
+                <Box s={[0.13, 0.05, 0.04]} p={[0.06, 0, 0]} r={[0, 0, -0.22]} c={look.mustache} round={0.02} shadow={false} />
+                <Box s={[0.13, 0.05, 0.04]} p={[-0.06, 0, 0]} r={[0, 0, 0.22]} c={look.mustache} round={0.02} shadow={false} />
+              </group>
+            ) : null}
             {dress?.headband ? (
               <>
                 <Box s={[0.7, 0.085, 0.62]} p={[0, 0.5, 0]} c={dress.headband} round={0.03} />

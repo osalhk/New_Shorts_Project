@@ -3,7 +3,7 @@
 A farmer's split tally stick proves the sheriff faked three notches. Centuries later, the same kind of sticks burn down Parliament.
 A retelling (our own words) of the user's reference video, with the coin-toss cast: Jo = farmer, Rafi = sheriff.
 
-**Status:** audio mix awaiting approval
+**Status:** audio approved → blocking preview (half-res) awaiting approval
 **Spec:** 1080×1920, 30 fps, 1900 frames (63.3 s). Voice: `take-chris-3` (Chris, ElevenLabs v3).
 
 ## Run

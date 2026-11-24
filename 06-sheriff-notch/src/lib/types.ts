@@ -44,7 +44,10 @@ export type PoseName =
   | "sitPinch"
   | "sitRaise"
   | "sitPresent"
-  | "sitReach";
+  | "sitReach"
+  | "ride"
+  | "fold"
+  | "huddle";
 
 export type PropName =
   | "none"
@@ -66,7 +69,8 @@ export type PropName =
   | "trophy"
   | "pitcher";
 
-export type CharacterId = "mira" | "theo" | "niko" | "mira2" | "castNiko" | "castMira" | "rafi" | "jo" | "coach";
+export type CharacterId = "mira" | "theo" | "niko" | "mira2" | "castNiko" | "castMira" | "rafi" | "jo" | "coach"
+  | "farmer" | "sheriff" | "judge" | "wife" | "kid" | "clerk" | "vil1" | "vil2" | "vil3" | "vil4";
 
 /**
  * One keyframe on a character track. Every field except `f` is optional and

@@ -6,6 +6,13 @@
 - 2026-11-24 — tooling — no pip/venv on this laptop (python3.13 without ensurepip) → `uv venv ~/.venv-analysis` + `uv pip install opencv-python-headless numpy pillow`.
 - 2026-11-24 — audio — music API 429 system_busy on the first try; a retry worked. The generated folk track has an ~8 s quiet intro (−27 vs −17 dBFS) → mix starts it 7.5 s in; its own fade (~68 s) lands on our outro. Mix −14.07 LUFS / −1.23 dBTP, voice 11.0 dB over music.
 - 2026-11-24 — cues — `norm` now keeps digits so "1834" is addressable; count `the`/`a` occurrences with a script instead of by eye (5 caption anchors were wrong on the first pass).
+- 2026-11-24 — user — "okay" to the audio mix (Chris take-chris-3, folk track, two drop→riser→boom reveals, laugh/"What?!" reactions) → blocking preview.
+- 2026-11-24 — picture — multi-location story: each location is its own set at a far world origin (60 m apart, fog), camera = orbit keys per location with the Gaussian smoothing window clamped to the location; a 2D radial "puff" wipe (snow / parchment / smoke / embers, ±9 f) hides each jump. Only the current location is mounted (cheap renders).
+- 2026-11-24 — framing — the blocky cast stands ~2.3 m (big heads): first camera distances (human-scale guesses) gave face-only crops everywhere → ~2× further (medium 3.4 m, two-shot 5.5–7.5 m, horse 4.5–5.5 m). Stick close-ups 0.85–1.3 m.
+- 2026-11-24 — occlusion — hats are the new blocker: brims (±0.47 m) between camera and props on every court close-up; the judge's head behind the raised sticks filled the frame. Fixes: hand-off actors step aside (x ±0.95) once the judge holds the halves; shoot the raised sticks from below (el −38…−40) so the wall shows above the wig; never let a holder "gaze: camera" from below (head pitch pushes the wig into the props).
+- 2026-11-24 — reach — standing cast reach = 0.67 m from a shoulder at y ≈ 1.51: a chopping block at 0.52 m was unreachable while leaning → workbench-height block (0.85 m), Jo 0.4 m off its centre; compute shoulder→target distance before keying a hold.
+- 2026-11-24 — camera — orbit keys that change az by ~180° sweep the camera through whatever sits at the target's back (judge's wig). Keep consecutive keys on the same side, or route via a high mid key.
+- 2026-11-24 — tooling — Character.tsx gained 06 costumes (hat: straw/sheriff/wig/top/cap/bonnet, coat, star badge, moustache) and rig `hipSpread` + poses ride/fold/huddle; blendPose now blends the union of keys.
 
 ## Retro
 (after ship)

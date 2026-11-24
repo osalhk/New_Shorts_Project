@@ -31,6 +31,8 @@ export type PoseParams = {
   rKnee: number;
   /** >0: hips are supported at this height (sitting) instead of standing on feet */
   seat: number;
+  /** legs swung outward (radians): straddling a horse */
+  hipSpread?: number;
 };
 
 const P0: PoseParams = {
@@ -102,13 +104,19 @@ export const POSES: Record<PoseName, PoseParams> = {
   sitRaise: { ...P0, seat: 0.62, lHipX: -1.5, lKnee: 1.45, rHipX: -1.5, rKnee: 1.5, lShX: -0.4, lShZ: 2.3, lEl: 0.6, rShX: -0.45, rEl: 0.7, headRoll: 0.06 },
   /** seated, torso leaning well over the table so a hand reaches its centre */
   sitReach: { ...P0, seat: 0.62, lean: 0.3, headPitch: 0.25, lHipX: -1.5, lKnee: 1.45, rHipX: -1.5, rKnee: 1.5, lShX: -0.45, lEl: 0.7, rShX: -0.45, rEl: 0.7 },
+  /** 06: riding a horse — seated, thighs spread around the barrel, shins down */
+  ride: { ...P0, seat: 0.5, hipSpread: 0.42, lHipX: -0.85, lKnee: 1.15, rHipX: -0.85, rKnee: 1.15, lShX: -0.5, lEl: 0.9, rShX: -0.5, rEl: 0.9 },
+  /** 06: arms folded across the chest (refusal) */
+  fold: { ...P0, lShX: -0.55, lShZ: -0.25, lEl: 2.1, rShX: -0.5, rShZ: -0.25, rEl: 2.05, headPitch: -0.08 },
+  /** 06: huddled under a blanket, sitting on the ground, knees up */
+  huddle: { ...P0, seat: 0.22, lean: 0.2, lHipX: -1.9, lKnee: 2.3, rHipX: -1.9, rKnee: 2.3, lShX: -0.9, lShZ: -0.2, lEl: 1.6, rShX: -0.9, rShZ: -0.2, rEl: 1.6, headPitch: 0.1 },
   sitPresent: { ...P0, seat: 0.62, lean: 0.08, lHipX: -1.5, lKnee: 1.45, rHipX: -1.5, rKnee: 1.5, lShX: -0.45, lEl: 0.7, rShX: -1.1, rShZ: 0.25, rEl: 0.3 },
 };
 
 const blendPose = (a: PoseParams, b: PoseParams, t: number): PoseParams => {
   const out = { ...a };
-  (Object.keys(a) as (keyof PoseParams)[]).forEach((k) => {
-    out[k] = lerp(a[k], b[k], t);
+  (Object.keys({ ...a, ...b }) as (keyof PoseParams)[]).forEach((k) => {
+    out[k] = lerp(a[k] ?? 0, b[k] ?? 0, t);
   });
   return out;
 };
