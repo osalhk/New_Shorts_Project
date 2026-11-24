@@ -9,6 +9,7 @@ Update by merging/editing, not appending duplicates. Per-short detail lives in `
 3. **Characters present, voice narrates.** No lip-sync/talking heads; characters act, react and look at the object on the voice beats. Talking-head lip-sync makes it boring. (01)
 4. **Captions: one phrase per sentence, held ≥ 1 s (target 1.5 s)**, active-word highlight, a few gold keywords. 1–3 word flashes every 0.6 s are exhausting. Keep captions clear of the action's path. (01)
 5b. **End how-to shorts with a real-speed replay** of the whole action in the claimed time (05: 2.2 s) — proves the claim and invites rewatches. One shared `REPLAY` constant maps picture frames and the mix. (05)
+5c. **Long stories (~60 s, several places) = separate sets + soft wipes.** Build each location at its own world origin (60 m apart), keep orbit keys per location with smoothing clamped inside it, and join them with a ±9-frame radial wipe tinted to the next set (snow/parchment/smoke/ember). This still counts as "no hard cuts"; approved without changes on 06.
 5. **Loop the ending** into the opening beat, but give the last line a complete sentence + short music outro — a cut-off "which is exactly why—" felt unfinished. (01)
 
 ## Audio
@@ -32,6 +33,7 @@ Update by merging/editing, not appending duplicates. Per-short detail lives in `
 
 ## Camera & picture
 13. **9:16 is narrow** — horizontal FOV ≈ 56% of vertical; pull back / go more frontal than intuition says. (01)
+13c. **Size the camera from the cast height:** the standing cast is ~2.3 m tall, so first-pass framings at "human" distances were ~2× too tight (inside hats and torsos). Start at dist ≈ 2.2 × the framed height, put work surfaces at reach (block 0.85 m), and lift anything the camera must see past hats and wigs (06: sticks at 2.5 m, shot from below). (06)
 13b. **Lay out for 9:16 depth, not width:** put the second work zone in front of/behind the first (vertical in frame), not beside it; check that nothing (character, open doors) sits between camera and subject at every key, and route long glides through a wide midpoint key instead of through a character. (02)
 14. **Hands read badly end-on** — shoot from the thumb side, slightly above. (01)
 15. **Check camera elevation against the physics** the story claims (a low camera showed the silver underside of a "gold-always-up" wobble). (01)
@@ -51,6 +53,7 @@ Update by merging/editing, not appending duplicates. Per-short detail lives in `
 17. GPU: Chrome for Testing + `--gl=angle` + forced NVIDIA EGL vendor (user not in render/video groups) → ~3.9× faster. Latency-bound: more concurrency doesn't help. (01)
 
 17a. **GPU frames can be captured half-drawn** (last-drawn meshes missing at random; swangle renders them correctly). `Stage.tsx` runs `GpuFinish`: `scene.onAfterRender = () => gl.getContext().finish()`. Keep it in every short. (03)
+17c. **Don't pass `--gl=` on the CLI** (it overrides the config's ANGLE + NVIDIA EGL), and never `pkill -f "remotion render"` in the same command as a render: it kills its own shell (exit 144). (06)
 17b. **2 GB VRAM: always `--concurrency=1`** for 3D (concurrency 2 produced split/duplicated tiles even at half-res). Framing loop: `remotion bundle` once → `remotion still build … --scale=0.4` on ~10 key frames → contact sheet. (02)
 
 ## Process

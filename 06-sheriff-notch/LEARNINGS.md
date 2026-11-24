@@ -14,5 +14,18 @@
 - 2026-11-24 — camera — orbit keys that change az by ~180° sweep the camera through whatever sits at the target's back (judge's wig). Keep consecutive keys on the same side, or route via a high mid key.
 - 2026-11-24 — tooling — Character.tsx gained 06 costumes (hat: straw/sheriff/wig/top/cap/bonnet, coat, star badge, moustache) and rig `hipSpread` + poses ride/fold/huddle; blendPose now blends the union of keys.
 
+- 2026-11-24 — approval — user on the half-res blocking: "no changes , give me the final one" → skipped the polish pass (MacroHands, collision/motion/hand checkers) at the user's request and rendered the final full-res + .srt straight from the blocking build.
+- 2026-11-24 — tooling — `pkill -f "remotion render"; npx remotion render …` in one background command kills itself (pkill matches its own shell's command line) → exit 144. Kill stray renders in a separate call, or use `pgrep` to look first.
+- 2026-11-24 — tooling — don't pass `--gl=` on the CLI: it overrides remotion.config.ts's ANGLE + NVIDIA EGL setup. Render with the config only.
+
 ## Retro
-(after ship)
+## Retro — v1 final, 2026-11-24
+
+- **What the user approved / praised** (quotes): audio mix — "okay"; blocking preview — "no changes , give me the final one".
+- **What the user rejected** (quotes → what changed): nothing; 0 revision rounds after the four up-front choices (own-words retelling, full ~60 s, glides + wipes, Jo farmer / Rafi sheriff).
+- **What cost the most time** (symptom → root cause → fix): framing a 2.3 m-tall cast (first cameras ~2× too close); court occlusion (hat brims, the judge's wig vs the sticks → lift the sticks to 2.5 m, shoot from below, step the actors aside); Callum takes running 91–99 s (→ Chris, tighter text, 61.5 s).
+- **Measured numbers worth keeping**: Chris v3 ≈ 2.7 w/s (matches the reference); 170 words → 63.3 s incl. 1.8 s outro; mix −14.07 LUFS / −1.23 dBTP, voice +11 dB over music; half-res render ≈ 6 min / 1900 f at concurrency 1.
+- **Reusable code produced**: Character costumes (hat variants, coat, badge, moustache) + rig `hipSpread`/ride/fold/huddle poses; multi-location world (origins 60 m apart, per-location orbit keys, Gaussian smoothing clamped per location, radial wipe ±9 f); Props.tsx (horse, flames/campfire, instanced snow, gavel, shovel, quilt).
+- **Do differently next time:** size the camera distance from the character height on the first pass (dist ≈ 2.2 × the framed height); plan prop heights for the 2.3 m cast before blocking (block 0.85 m, raised sticks 2.5 m); for long (~60 s) narrations pick the faster voice first.
+- **Promoted to root LEARNINGS.md:** multi-location wipes for long stories; camera distance vs cast height; pkill self-match.
+
