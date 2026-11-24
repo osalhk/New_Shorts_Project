@@ -14,6 +14,7 @@ Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned),
 | 03 | [03-matchstick-square](03-matchstick-square/) | Move one match: turn the plus into a (tiny) square | Final rendered (3D cartoon, v4, Callum) | `Matchstick` |
 | 04 | [04-shirt-fold](04-shirt-fold/) | Fold a shirt in 2 seconds (reference re-creation) | Test video — awaiting approval (Liam + Theo reactions) | `ShirtFold` |
 | 05 | [05-voxel-shirt-fold](05-voxel-shirt-fold/) | 2-second shirt fold in a voxel world (shader-lit, no interpenetration) | Audio approved (Liam) → blocking | `Shirt` |
+| 06 | [06-sheriff-notch](06-sheriff-notch/) | The sheriff and the tally stick: 3 fake notches, and the sticks that burned Parliament (reference retelling) | Audio mix → awaiting approval (Chris) | — |
 
 ## Quick start (any short)
 
