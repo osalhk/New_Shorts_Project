@@ -15,7 +15,7 @@ Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned),
 | 04 | [04-shirt-fold](04-shirt-fold/) | Fold a shirt in 2 seconds (reference re-creation) | Test video — awaiting approval (Liam + Theo reactions) | `ShirtFold` |
 | 05 | [05-voxel-shirt-fold](05-voxel-shirt-fold/) | 2-second shirt fold in a voxel world (shader-lit, no interpenetration) | Audio approved (Liam) → blocking | `Shirt` |
 | 06 | [06-sheriff-notch](06-sheriff-notch/) | The sheriff and the tally stick: 3 fake notches, and the sticks that burned Parliament (reference retelling) | Final v1 shipped, 63 s (Chris) | `Sheriff` |
-| 07 | [07-infinite-chocolate](07-infinite-chocolate/) | The infinite chocolate bar: a free square every swap, until the bar runs out (reference re-creation) | Audio mix — awaiting approval (Chris + Rafi reactions) | `Chocolate` |
+| 07 | [07-infinite-chocolate](07-infinite-chocolate/) | The infinite chocolate bar: a free square every swap, until the bar runs out (reference re-creation) | Blocking preview — awaiting review (Chris + Rafi reactions) | `Chocolate` |
 
 ## Quick start (any short)
 

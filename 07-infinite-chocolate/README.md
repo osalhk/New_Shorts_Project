@@ -1,6 +1,6 @@
 # 07-infinite-chocolate — The infinite chocolate bar (and why you'd run out)
 
-**Status:** audio mix — awaiting approval
+**Status:** audio approved → blocking preview (half-res) awaiting review
 **Spec:** 1080×1920, 30 fps, 949 frames (31.6 s). Voice: Chris (take-chris-1), Rafi reactions in Callum's voice.
 
 ## Compositions

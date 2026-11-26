@@ -110,6 +110,8 @@ export const POSES: Record<PoseName, PoseParams> = {
   fold: { ...P0, lShX: -0.55, lShZ: -0.25, lEl: 2.1, rShX: -0.5, rShZ: -0.25, rEl: 2.05, headPitch: -0.08 },
   /** 06: huddled under a blanket, sitting on the ground, knees up */
   huddle: { ...P0, seat: 0.22, lean: 0.2, lHipX: -1.9, lKnee: 2.3, rHipX: -1.9, rKnee: 2.3, lShX: -0.9, lShZ: -0.2, lEl: 1.6, rShX: -0.9, rShZ: -0.2, rEl: 1.6, headPitch: 0.1 },
+  /** 07: a gentle lean over the table for knife work (keeps the head clear of the top-down camera) */
+  cut: { ...P0, lean: 0.17, headPitch: 0.15, lShX: 0.2, rShX: 0.2, lEl: 0.4, rEl: 0.4 },
   sitPresent: { ...P0, seat: 0.62, lean: 0.08, lHipX: -1.5, lKnee: 1.45, rHipX: -1.5, rKnee: 1.5, lShX: -0.45, lEl: 0.7, rShX: -1.1, rShZ: 0.25, rEl: 0.3 },
 };
 

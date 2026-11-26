@@ -47,7 +47,8 @@ export type PoseName =
   | "sitReach"
   | "ride"
   | "fold"
-  | "huddle";
+  | "huddle"
+  | "cut";
 
 export type PropName =
   | "none"
