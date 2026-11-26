@@ -1,16 +1,16 @@
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { clamp, easeInOut, easeOut, easeOutBack, lerp, sampleOrbit, seeded, type OrbitKey } from "../../lib/anim";
-import { sampleCharacter } from "../../lib/rig";
-import type { CharKey, CharacterId, Vec3 } from "../../lib/types";
+import type { Vec3 } from "../../lib/types";
 import { fontFamily } from "../../overlay/fonts";
 import { project } from "../../shorts/ShortEpisode";
 import { Character } from "../../three/Character";
 import { Stage } from "../../three/Stage";
-import { ChocPiece, Flat, Knife, knifeFrame, Line2, Outline } from "./Choc";
+import { MacroHand, type FingerPose } from "../../huhly/MacroHand";
+import { ChocPiece, Flat, Knife, Line2, Outline } from "./Choc";
 import { Kitchen } from "./Kitchen";
-import { bw, CELL, F, FPS, FRAMES, JO_SPOT, PILLOW, RAFI_BACK, RAFI_SPOT, SLAB, TABLE, Wd } from "./layout";
-import { endH, endStrokes, H_FINAL, knifeAt, revealAt, ROUNDS, SLOT, trickAt, type P2, type Piece } from "./trick";
+import { bw, CELL, F, FPS, FRAMES, PILLOW, SLAB, TABLE, Wd } from "./layout";
+import { endH, endStrokes, gripAt, H_FINAL, HK, knifeAt, revealAt, ROUNDS, SLOT, trickAt, type P2, type Piece } from "./trick";
 import TL from "./timeline.json";
 
 export { FPS, FRAMES };
@@ -22,12 +22,12 @@ const BAR_C: Vec3 = bw(2, 3.6, 0.02);
  * "top-down" = a high 62° view from the front-left. A true overhead camera is always blocked by Jo's big head
  * (0.64 m + puff hair leans over the bar), at any height; at 62° from az ≈ −22 both heads sit above the frame's top edge.
  */
-const TOP = (f: number, target: Vec3 = BAR_C, dist = 0.86, az = -12, _el = 86, fov = 40) => K(f, target, az - 10, 62, dist * 1.22, fov * 0.95);
-const RAFI_HEAD: Vec3 = [RAFI_SPOT[0], 1.95, RAFI_SPOT[2]];
+const TOP = (f: number, target: Vec3 = BAR_C, dist = 0.86, az = -12, _el = 86, fov = 40) => K(f, target, az - 18, 62, dist * 1.22, fov * 0.95);
+import { RAFI_HEAD } from "./acting";
 const KEYS: OrbitKey[] = [
   // hook: two-shot at table height, push in to the bar
   K(0, [0.2, 1.3, -0.35], -28, 8, 5.6),
-  K(F("watch") - 6, [0.05, 1.0, -0.05], -8, 72, 1.6),
+  K(F("watch") - 6, [0.05, 1.0, -0.05], -30, 70, 1.6),
   // top-down for the cuts and the swap (the reference's angle), slow drift + roll-like az change
   TOP(F("cut") + 6, BAR_C, 0.9, -14),
   TOP(F("swap"), BAR_C, 0.86, -8),
@@ -56,10 +56,10 @@ const KEYS: OrbitKey[] = [
   TOP(F("reveal") - 8, bw(2, 5.6, 0.02), 0.8, -8),
   TOP(F("reveal") + 14, bw(2, 4.6, 0.02), 0.92, -10),
   // keep going: pull back to a high three-quarter view
-  TOP(F("keep") + 20, bw(2, 5.6, 0.05), 0.92, -8, 86, 52),
-  TOP(F("nobar") + 2, bw(2, 6.6, 0.05), 0.9, -6, 86, 52),
+  TOP(F("keep") + 20, bw(1.8, 4.8, 0.05), 1.0, -26, 86, 52),
+  TOP(F("nobar") + 2, bw(1.8, 5.2, 0.05), 1.05, -26, 86, 52),
   // the pile + the cast reaction
-  K(F("nobar") + 16, bw(2, 5.5, 0.1), -32, 58, 1.9),
+  K(F("nobar") + 18, bw(1.5, 5.5, 0.1), -50, 60, 2.1),
   K(F("pile") + 14, [0.2, 1.3, -0.35], -26, 14, 4.8),
   K(FRAMES, [0.2, 1.3, -0.35], -28, 10, 5.6),
 ];
@@ -76,47 +76,7 @@ const camAt = (g: number) => {
   return { pos: pos.map((v) => v / ws) as Vec3, target: tgt.map((v) => v / ws) as Vec3, fov: fov / ws, shot: "orbit" };
 };
 
-/* ---------------- cast acting ---------------- */
-const BAR_LOOK: Vec3 = bw(2, 3.5, 0.03);
-const joKeys = (): CharKey[] => [
-  { f: 0, x: JO_SPOT[0], z: JO_SPOT[2], face: -Math.PI / 2, pose: "idle", expr: "happy", gaze: "camera" },
-  { f: F("cut") - 14, pose: "cut", expr: "thinking", gaze: BAR_LOOK, blend: 10 },
-  { f: F("extra") + 6, expr: "happy", gaze: "camera" },
-  { f: F("again1") - 4, expr: "thinking", gaze: BAR_LOOK },
-  { f: F("again2") + 8, pose: "idle", blend: 10 },
-  { f: F("infinite"), expr: "smug", gaze: RAFI_HEAD },
-  { f: F("notquite") - 2, expr: "explaining", gaze: "camera" },
-  { f: F("shorter"), gaze: BAR_LOOK },
-  { f: F("reveal"), expr: "smug", gaze: "camera" },
-  { f: F("keep") - 6, expr: "thinking", gaze: BAR_LOOK },
-  { f: F("pile") - 10, pose: "idle", expr: "happy", gaze: RAFI_HEAD, blend: 12 },
-  { f: F("end") - 8, gaze: "camera" },
-];
-const rafiKeys = (): CharKey[] => [
-  { f: 0, x: RAFI_SPOT[0], z: RAFI_SPOT[2], face: 0, pose: "idle", expr: "intrigued", gaze: BAR_LOOK },
-  { f: F("hook") + 30, gaze: "camera" },
-  { f: F("watch") - 26, z: RAFI_SPOT[2] },
-  { f: F("watch"), z: RAFI_BACK, expr: "curious", gaze: BAR_LOOK },
-  { f: F("extra") - 2, expr: "surprised", blend: 4 },
-  { f: F("extra") + 14, expr: "amazed" },
-  { f: F("another"), expr: "happy" },
-  { f: F("infinite") - 6, z: RAFI_BACK },
-  { f: F("infinite") - 4, expr: "amazed", gaze: "camera" },
-  { f: F("infinite") + 16, z: RAFI_SPOT[2] },
-  { f: F("ooh") - 3, pose: "celebrate", expr: "amazed", blend: 6 },
-  { f: F("notquite") - 4, pose: "idle", expr: "confused", gaze: [0.6, 1.95, 0.02], blend: 8 },
-  { f: F("notquite") + 2, z: RAFI_SPOT[2] },
-  { f: F("notquite") + 22, z: RAFI_BACK },
-  { f: F("shorter") - 6, expr: "skeptical", gaze: BAR_LOOK },
-  { f: F("reveal") - 2, expr: "realization", blend: 4 },
-  { f: F("aww") - 2, expr: "worried", gaze: "camera", blend: 5 },
-  { f: F("keep"), expr: "frustrated", gaze: BAR_LOOK },
-  { f: F("pile") - 16, z: RAFI_BACK },
-  { f: F("pile") + 6, z: RAFI_SPOT[2] },
-  { f: F("pile") - 4, pose: "shrug", expr: "embarrassed", gaze: "camera", blend: 10 },
-];
-const JK = joKeys(), RK = rafiKeys();
-const track = (id: CharacterId, keys: CharKey[], g: number) => sampleCharacter({ id, keys }, g, FPS, "chocolate");
+import { JK, RK, track } from "./acting";
 
 /* ---------------- the chocolate at frame g ---------------- */
 const SLV = (k: number, q: number): { home: P2; gap: P2 } => {
@@ -195,12 +155,12 @@ const chocolateAt = (g: number): Scene => {
 };
 
 /* ---------------- world ---------------- */
+const KNIFE_GRIP: FingerPose = { index: 0.12, middle: 0.85, ring: 0.9, pinky: 0.92, thumb: 0.62, thumbLift: 0.05 };
 const World: React.FC<{ g: number; cam: { pos: Vec3 } }> = ({ g, cam }) => {
   const jo = track("jo", JK, g);
   const rafi = track("rafi", RK, g);
   const kn = knifeAt(g);
-  const { handle } = knifeFrame(kn.tip, kn.heel, kn.y);
-  const hand: Vec3 = [handle.x, handle.y, handle.z];
+  const grip = gripAt(kn);
   const sc = chocolateAt(g);
   const R = revealAt(g);
   const nq = F("notquite");
@@ -208,7 +168,11 @@ const World: React.FC<{ g: number; cam: { pos: Vec3 } }> = ({ g, cam }) => {
   return (
     <>
       <Kitchen />
-      <Character id="jo" state={jo} cameraPos={cam.pos} reach={{ R: { a: hand, b: hand, u: 0 } }} />
+      <Character id="jo" state={jo} cameraPos={cam.pos} reach={{ R: { a: grip.wrist, b: grip.wrist, u: 0 } }} hideHands={{ R: true }} smoothArms />
+      {/* chef's grip: index along the spine, the other fingers wrap the handle (character-hands skill) */}
+      <group position={grip.pos} quaternion={grip.quat} scale={HK}>
+        <MacroHand pose={KNIFE_GRIP} who="jo" sleeve={false} />
+      </group>
       <Character id="rafi" state={rafi} cameraPos={cam.pos} smoothArms />
       <Knife tip={kn.tip} heel={kn.heel} y={kn.y} />
       {sc.pieces.map((p) => <ChocPiece key={p.key} p={p} />)}

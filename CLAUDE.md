@@ -27,7 +27,7 @@ New_Shorts_Project/
 
 1. Read `LEARNINGS.md` and the `playbook/` guides. Skim the newest `NN-*/LEARNINGS.md`.
 2. Create `NN-slug/` with the next number (`04-…`, `05-…`). Bootstrap it by copying the reusable
-   skeleton from the most recent short (03 is the latest): `package.json`, `remotion.config.ts`, `tsconfig.json`,
+   skeleton from the most recent short (07 is the latest; it also has check-grip.ts for held tools): `package.json`, `remotion.config.ts`, `tsconfig.json`,
    `.gitignore`, `.env.example`, `src/index.ts`, `src/lib/`, `src/overlay/`, `src/three/` (Stage has `GpuFinish`,
    Character has `smoothArms`), `src/huhly/`, `src/fable/`, `src/shorts/`, `scripts/audio/` and `scripts/contact_sheet.py`.
    If the cast touches props or gestures, also copy `hands.ts` + `acting.ts` + `scripts/check-hands.ts` from 03 and follow

@@ -60,6 +60,10 @@ export const pieceGeometry = (poly: P2[], rh: number, v0 = 0) => {
       if (sq[2][1] <= sq[0][1]) continue;
       const c = clipConvex(sq, poly, GAP + b);
       if (c.length < 3 || area(c) < 0.004) continue;
+      // a sliver thinner than its bevel inverts into a long spike (seen at f760): inradius ≈ 2·area / perimeter
+      let per = 0;
+      for (let k = 0; k < c.length; k++) per += Math.hypot(c[(k + 1) % c.length][0] - c[k][0], c[(k + 1) % c.length][1] - c[k][1]);
+      if ((2 * area(c)) / per < b * 1.3) continue;
       parts.push(extrude(c, PILLOW + BEV, BEV, SLAB - BEV));
     }
   }
@@ -121,15 +125,8 @@ export const Outline: React.FC<{ u0: number; v0: number; u1: number; v1: number;
   </>
 );
 
-/** chef's knife: blade from tip to heel (bar units) at height y above the table, handle beyond the heel */
-export const BLADE_H = 0.038;
-export const knifeFrame = (tip: P2, heel: P2, y: number) => {
-  const T = new THREE.Vector3(BAR0[0] + tip[0] * CELL, TABLE.top + 0.006 + y, BAR0[2] - tip[1] * CELL);
-  const H = new THREE.Vector3(BAR0[0] + heel[0] * CELL, TABLE.top + 0.006 + y, BAR0[2] - heel[1] * CELL);
-  const dir = H.clone().sub(T).normalize();
-  const handle = H.clone().add(dir.clone().multiplyScalar(0.06)).add(new THREE.Vector3(0, BLADE_H * 0.8, 0));
-  return { T, H, dir, handle };
-};
+export { BLADE_H, knifeFrame } from "./trick";
+import { BLADE_H, knifeFrame } from "./trick";
 export const Knife: React.FC<{ tip: P2; heel: P2; y: number }> = ({ tip, heel, y }) => {
   const { T, H, dir } = knifeFrame(tip, heel, y);
   const len = T.distanceTo(H);
@@ -153,12 +150,12 @@ export const Knife: React.FC<{ tip: P2; heel: P2; y: number }> = ({ tip, heel, y
       <mesh geometry={geo} castShadow>
         <meshStandardMaterial color={"#dfe5ea"} roughness={0.22} metalness={0.85} />
       </mesh>
-      <mesh position={[len / 2 + 0.06, BLADE_H * 0.8, 0]} castShadow>
-        <boxGeometry args={[0.12, 0.024, 0.02]} />
+      <mesh position={[len / 2 + 0.07, BLADE_H * 1.15, 0]} castShadow>
+        <boxGeometry args={[0.14, 0.026, 0.022]} />
         <meshStandardMaterial color={"#2b2b30"} roughness={0.5} />
       </mesh>
-      <mesh position={[len / 2 + 0.002, BLADE_H * 0.7, 0]}>
-        <boxGeometry args={[0.008, 0.034, 0.026]} />
+      <mesh position={[len / 2 + 0.002, BLADE_H * 0.9, 0]}>
+        <boxGeometry args={[0.008, 0.05, 0.026]} />
         <meshStandardMaterial color={"#b9c0c6"} roughness={0.3} metalness={0.8} />
       </mesh>
     </group>

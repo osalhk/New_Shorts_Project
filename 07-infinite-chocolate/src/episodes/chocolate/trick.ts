@@ -8,7 +8,8 @@
  * Every frame is a pure function of g.
  */
 import { clamp, easeInOut, easeOut, lerp } from "../../lib/anim";
-import { F, FRAMES } from "./layout";
+import * as THREE from "three";
+import { BAR0, CELL, F, FRAMES, TABLE } from "./layout";
 
 export type P2 = [number, number];
 export type Piece = {
@@ -149,6 +150,12 @@ export const trickAt = (g: number): TrickState => {
     st.round = ri + 1;
     st.H = g >= r.close ? r.H - 0.25 : r.H;
   }
+  // the next round starts from a fresh grid (each row a bit shorter): a quick sheen hides the regrid
+  for (let i = 1; i < R.length; i++) {
+    const sw = R[i].cut1 - 14;
+    const gl = clamp(1 - Math.abs(g - sw) / 3) * 0.3;
+    if (gl > 0) st.pieces.forEach((p) => { p.glow = Math.max(p.glow ?? 0, gl); });
+  }
   st.extrasOnBar = extras.length;
   st.pieces.push(...extras);
   return st;
@@ -199,9 +206,11 @@ const knifeKeys = (): [number, KnifePose][] => {
   const strokes: S[] = [];
   R.forEach((r, i) => {
     const d = D(r.H);
-    const lead = i ? 4 : 10, tail = i ? 3 : 8;
+    const lead = i ? 4 : 11, tail = i ? 3 : 4;
     strokes.push({ c: r.cut1, lead, tail, down: { tip: [-0.5, d(-0.5)], heel: [4.4, d(4.4)], y: 0 } });
-    strokes.push({ c: r.cut2, lead, tail, down: { tip: [3, d(3) - 0.4], heel: [3, r.H + 0.5], y: 0 } });
+    // handle toward the camera (+z): the hand only shifts ~10 cm between cuts. Fast rounds skip the knife on the
+    // vertical cut (fast-forward): turning the knife 100° in 3 frames whipped the wrist 25 cm/frame.
+    if (!i) strokes.push({ c: r.cut2, lead, tail, down: { tip: [3, r.H + 0.45], heel: [3, d(3) - 0.35], y: 0 } });
     strokes.push({ c: r.snap, lead, tail, down: { tip: [-0.6, r.H - 0.25 + 0.04], heel: [4.3, r.H - 0.25 + 0.04], y: 0 } });
   });
   endStrokes().forEach((c, i) => {
@@ -215,9 +224,11 @@ const knifeKeys = (): [number, KnifePose][] => {
   strokes.forEach((s, i) => {
     const prevEnd = last;
     if (s.c - s.lead - prevEnd > 26) {
-      keys.push([prevEnd + 10, REST], [s.c - s.lead - 10, REST]);
+      keys.push([prevEnd + 20, REST], [s.c - s.lead - 18, REST]);
     }
-    keys.push([s.c - s.lead, up(s.down)], [s.c, s.down], [s.c + s.tail, up(s.down)]);
+    // the travel/turn to the next stroke uses all the free time; only the last few frames are the descent
+    const descent = Math.max(2, Math.min(s.lead > 5 ? 5 : 3, s.c - prevEnd - 3));
+    keys.push([s.c - descent, up(s.down)], [s.c, s.down], [s.c + s.tail, up(s.down)]);
     last = s.c + s.tail;
     void i;
   });
@@ -232,9 +243,52 @@ export const knifeAt = (g: number): KnifePose => {
   for (let i = 0; i < ks.length - 1; i++) {
     const [fa, a] = ks[i], [fb, b] = ks[i + 1];
     if (g < fb) {
+      // interpolate heel position + blade angle (shortest way) + length, so the knife turns about the hand
+      // instead of its endpoints cross-fading (that spun the handle and made a 52 cm wrist jump)
       const t = easeInOut((g - fa) / Math.max(1, fb - fa));
-      return { tip: [lerp(a.tip[0], b.tip[0], t), lerp(a.tip[1], b.tip[1], t)], heel: [lerp(a.heel[0], b.heel[0], t), lerp(a.heel[1], b.heel[1], t)], y: lerp(a.y, b.y, t) };
+      const angA = Math.atan2(a.heel[1] - a.tip[1], a.heel[0] - a.tip[0]);
+      let angB = Math.atan2(b.heel[1] - b.tip[1], b.heel[0] - b.tip[0]);
+      while (angB - angA > Math.PI) angB -= Math.PI * 2;
+      while (angB - angA < -Math.PI) angB += Math.PI * 2;
+      const lenA = Math.hypot(a.heel[0] - a.tip[0], a.heel[1] - a.tip[1]), lenB = Math.hypot(b.heel[0] - b.tip[0], b.heel[1] - b.tip[1]);
+      // pivot = the hand on the handle (1 bar unit beyond the heel): the wrist turns, the blade swings
+      const pa: P2 = [a.heel[0] + Math.cos(angA), a.heel[1] + Math.sin(angA)];
+      const pb: P2 = [b.heel[0] + Math.cos(angB), b.heel[1] + Math.sin(angB)];
+      const ang = lerp(angA, angB, t), len = lerp(lenA, lenB, t);
+      const piv: P2 = [lerp(pa[0], pb[0], t), lerp(pa[1], pb[1], t)];
+      const heel: P2 = [piv[0] - Math.cos(ang), piv[1] - Math.sin(ang)];
+      return { tip: [heel[0] - len * Math.cos(ang), heel[1] - len * Math.sin(ang)], heel, y: lerp(a.y, b.y, t) };
     }
   }
   return ks[ks.length - 1][1];
+};
+
+/* ---------------- Jo's knife grip (pure; shared by the renderer and scripts/check-grip.ts) ---------------- */
+export const BLADE_H = 0.038;
+/** rocking chop: the heel/handle end rides 5 cm higher than the tip, so the gripping fingers clear the table */
+export const HEEL_UP = 0.05;
+/** MacroHand scale: 1 hand unit = 0.14 m at character scale 1 (character-hands skill) */
+export const HK = 0.14;
+export const knifeFrame = (tip: P2, heel: P2, y: number) => {
+  const T = new THREE.Vector3(BAR0[0] + tip[0] * CELL, TABLE.top + 0.006 + y, BAR0[2] - tip[1] * CELL);
+  const H = new THREE.Vector3(BAR0[0] + heel[0] * CELL, TABLE.top + 0.006 + y + HEEL_UP, BAR0[2] - heel[1] * CELL);
+  const dir = H.clone().sub(T).normalize();
+  const handle = H.clone().add(dir.clone().multiplyScalar(0.07)).add(new THREE.Vector3(0, BLADE_H * 1.15, 0));
+  return { T, H, dir, handle };
+};
+/**
+ * Chef's grip: the handle lies under the palm along the hand's z, the index finger rests straight on the spine,
+ * the other fingers wrap the handle; the wrist sits behind the butt, raised toward the shoulder.
+ */
+export const gripAt = (k: KnifePose) => {
+  const { dir, handle } = knifeFrame(k.tip, k.heel, k.y);
+  const up = new THREE.Vector3(0, 1, 0);
+  const Z = dir.clone().add(new THREE.Vector3(0, 0.55, 0)).normalize();
+  const Y = up.clone().sub(Z.clone().multiplyScalar(up.dot(Z))).normalize();
+  const X = Y.clone().cross(Z).normalize();
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
+  const HANDLE_LOCAL = new THREE.Vector3(0.05, -0.3, 0.1);
+  const origin = handle.clone().sub(HANDLE_LOCAL.clone().multiplyScalar(HK).applyQuaternion(q));
+  const wrist = origin.clone().add(new THREE.Vector3(0, 0, 0.85).multiplyScalar(HK).applyQuaternion(q));
+  return { pos: origin.toArray() as [number, number, number], quat: q.toArray() as [number, number, number, number], wrist: wrist.toArray() as [number, number, number] };
 };
