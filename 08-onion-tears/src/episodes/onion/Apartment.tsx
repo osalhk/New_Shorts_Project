@@ -31,7 +31,9 @@ export const Apartment: React.FC<{ focus?: Vec3; shadow?: number; warm?: number;
         target-position={focus}
       />
       {/* cool teal fill + rim */}
-      <directionalLight position={[-5, 3, 3]} intensity={0.9} color="#7fd6d6" />
+      <directionalLight position={[-5, 3, 3]} intensity={0.6} color="#7fd6d6" />
+      {/* 08: soft warm front fill so the fairer skin reads as skin, not teal-grey (user asked for fairer characters) */}
+      <directionalLight position={[0.4, 2.6, 6]} intensity={0.7} color="#ffd8bc" />
       <directionalLight position={[-1, 4, -6]} intensity={0.9} color="#9fe8ff" />
       {/* floor, rug, walls */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>

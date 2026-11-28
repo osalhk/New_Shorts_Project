@@ -72,8 +72,9 @@ export const LOOKS: Record<CharacterId, Look> = {
     hairStyle: "curls",
   },
   castNiko: {
-    skin: "#9a6240",
-    skinShade: "#7f4f33",
+    // 08: user asked for fairer skin ("shall we the characters more fair in skin colors")
+    skin: "#f6bb90",
+    skinShade: "#de9c72",
     shirt: "#1f8a86",
     inner: "#f1e6cf",
     pants: "#3a3d44",
@@ -83,8 +84,8 @@ export const LOOKS: Record<CharacterId, Look> = {
     brow: "#1d140f",
   },
   castMira: {
-    skin: "#6f4127",
-    skinShade: "#5a3420",
+    skin: "#fbbd9c",
+    skinShade: "#e3a17f",
     shirt: "#6d3a73",
     inner: "#f1e6cf",
     pants: "#2a2d36",
