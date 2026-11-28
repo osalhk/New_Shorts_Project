@@ -3,6 +3,12 @@
 Distilled rules that apply to every short. Each entry: rule — why (source short).
 Update by merging/editing, not appending duplicates. Per-short detail lives in `NN-slug/LEARNINGS.md`.
 
+## Project skills (our proven recipes — load the skill when its trigger applies)
+- **`character-hands`** — any character whose hands touch props or gesture (pinch, point, tap, slide, grip a tool). MacroHands on IK arms, reach/wrist limits, smoothed tracks, `smoothArms`; gate with `check-hands.ts` (+ `check-grip.ts` for held tools, 07). Proven 01, 03, 05, 07. See 15b, 15h, 18b.
+- **`sound-design`** — every short's audio: hook take, reaction vocals, ElevenLabs SFX/music prompts, layering + levels, drop/riser → boom, cue-word placement, ducking, mastering. Approved on 04 v2 ("now sound is looking good"); reference code `04-shirt-fold/scripts/audio/`.
+- **`reference-analysis`** — whenever the user gives a reference video to study or re-create: frame-by-frame breakdown (cuts, camera, easing, faces, captions, VO, music, SFX) → beat table that drives the plan. Proven 04, reused on 07 (`07-infinite-chocolate/scripts/analyze-reference.py`).
+- Everything else in `.claude/skills/` (`remotion-*`, `shorts-master`, `short-form-video`, `caption-animation`, `explainer-video`, `threejs-animation`) is a generic reference: when it conflicts with this file, this file wins.
+
 ## Story, retention, staging
 1. **Viewers must always understand the space.** One continuous scene with eased glides; hold key info ≥ 0.8 s. — 11 hard cuts in 23 s was rejected as stressful/unclear (01-coin-toss v1).
 2. **Show the mechanism directly** (slow-mo, ghost side-by-side comparison), not via abstract overlays. (01)
