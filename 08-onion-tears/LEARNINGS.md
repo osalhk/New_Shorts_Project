@@ -12,5 +12,15 @@
 - 2026-11-28 — props — source SUSPECT card sat in the onion's slide path (s12) and the review card overlapped the board corner → moved both (no-interpenetration rule).
 - 2026-11-28 — picture — consecutive diagram cards faded out then in → a ~14 f empty dip at 13.6 s in the first half-res render → cross-fade the outgoing card (frozen at its end) under the incoming one. Half-res render 1028 f ≈ 3 min at concurrency 1.
 - 2026-11-28 — user — "shall we the characters more fair in skin colors" → castNiko skin #9a6240 → #f6bb90 (shade #de9c72), castMira #6f4127 → #fbbd9c (#e3a17f) in this short's Character.tsx. First pass (#e9b892/#f2c9a8) read grey-green under the set's teal fill, esp. Mira on the teal side → warmer/pinker values + a soft warm front fill (0.7, #ffd8bc) and teal fill 0.9 → 0.6 in Apartment.tsx. Light skin needs warm light: check faces on both sides of the set.
+- 2026-11-28 — user — "okay" to the fair-skin blocking preview → final full-res render + .srt.
 
 ## Retro
+## Retro — v1 final, 2026-11-28
+
+- **What the user approved / praised** (quotes): rebuild + new voices and the joke-arc cut (chosen up front); audio mix — "No changes — approved"; fair-skin blocking — "okay".
+- **What the user changed**: one request — "shall we the characters more fair in skin colors" (1 round).
+- **What cost the most time**: porting a scene-per-shot source into one continuous scene (`build.ts`: time-scaling, camera glides, merged character tracks); getting light skin to read as skin under the teal fill (2 tries + light change).
+- **Measured numbers worth keeping**: 60 s → 34.27 s by dropping 5 of 12 lines + one 0.5 s reaction line; 8 per-line v3 takes, 7/8 word-perfect first time (8th: inaudible possessive); mix −14.21 LUFS / −1.59 dBTP, voice +11.0 dB over music; half-res render 1028 f ≈ 3 min at concurrency 1.
+- **Reusable code produced**: `src/episodes/onion/build.ts` (source scenes → one continuous camera + character tracks, keys on spoken words via `ev`), per-line multi-speaker `tts.ts` / `stt-check.ts` / `build-timeline.ts` (lines placed by measured sound extent + gap), diagram card cross-fade.
+- **Do differently next time:** when asked to "enhance" an existing video, look for its source project first (it was on disk) — rebuilding beats filtering a WhatsApp copy; check light skin tones under every light in the set before the first render.
+- **Promoted to root LEARNINGS.md:** 9 (mp3_44100_192 tier), 15l (light skin needs warm fill), 18d (re-cuts: rebuild from source, one continuous scene, multi-speaker per-line takes), 18e (ambiguous "no").
