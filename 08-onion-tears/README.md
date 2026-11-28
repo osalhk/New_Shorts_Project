@@ -1,13 +1,14 @@
 # 08-onion-tears — Why onions make you cry (Niko vs the onion)
 
-**Status:** audio mix awaiting approval
+**Status:** audio approved ("No changes") → blocking preview (half-res) awaiting approval
 **Spec:** 1080×1920, 30 fps, 1028 frames (34.3 s). Voices: Niko = Liam, Mira = Sarah, narrator = Callum (ElevenLabs v3, per-line takes).
 Re-cut + rebuild of `~/cartoon-explainer` episode `04_onion_interrogation` (60 s) — see `docs/plan.md`.
 
 ## Compositions
 | Id | What |
 |----|------|
-| _(after blocking)_ | |
+| `Onion` | the short (with mix) |
+| `OnionDebug` | same, silent (stills) |
 
 ## Run
 ```bash

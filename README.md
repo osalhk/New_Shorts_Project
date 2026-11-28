@@ -16,7 +16,7 @@ Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned),
 | 05 | [05-voxel-shirt-fold](05-voxel-shirt-fold/) | 2-second shirt fold in a voxel world (shader-lit, no interpenetration) | Audio approved (Liam) → blocking | `Shirt` |
 | 06 | [06-sheriff-notch](06-sheriff-notch/) | The sheriff and the tally stick: 3 fake notches, and the sticks that burned Parliament (reference retelling) | Final v1 shipped, 63 s (Chris) | `Sheriff` |
 | 07 | [07-infinite-chocolate](07-infinite-chocolate/) | The infinite chocolate bar: a free square every swap, until the bar runs out (reference re-creation) | Final v1 shipped, 31.6 s (Chris + Rafi reactions) | `Chocolate` |
-| 08 | [08-onion-tears](08-onion-tears/) | Why onions make you cry: Niko interrogates an onion (60 s cartoon-explainer ep re-cut to 34 s, rebuilt) | Audio mix awaiting approval, 34.3 s (Liam/Sarah/Callum) | _tbd_ |
+| 08 | [08-onion-tears](08-onion-tears/) | Why onions make you cry: Niko interrogates an onion (60 s cartoon-explainer ep re-cut to 34 s, rebuilt) | Audio approved → blocking preview, 34.3 s (Liam/Sarah/Callum) | `Onion` |
 
 ## Quick start (any short)
 
