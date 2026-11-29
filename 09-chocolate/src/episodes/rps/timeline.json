@@ -1,0 +1,1111 @@
+{
+ "fps": 30,
+ "durationInFrames": 1222,
+ "lines": [
+  {
+   "id": "l01",
+   "speaker": "niko",
+   "scene": "hook",
+   "text": "Last chocolate bar. Rock, paper, scissors for it!",
+   "at": 0.08,
+   "on": 0.22,
+   "off": 2.72,
+   "start": 0.3,
+   "end": 2.8
+  },
+  {
+   "id": "l02",
+   "speaker": "mira",
+   "scene": "hook",
+   "text": "Oh, you're on.",
+   "at": 2.97,
+   "on": 0.08,
+   "off": 1.35,
+   "start": 3.05,
+   "end": 4.32
+  },
+  {
+   "id": "n1",
+   "speaker": "narrator",
+   "scene": "flash",
+   "text": "Quickly flash scissors with your hand, and that image sticks in their mind.",
+   "at": 4.63,
+   "on": 0.04,
+   "off": 4.8,
+   "start": 4.67,
+   "end": 9.43
+  },
+  {
+   "id": "n2",
+   "speaker": "narrator",
+   "scene": "round1",
+   "text": "Now they're more likely to throw scissors without realizing it, so you throw rock.",
+   "at": 9.54,
+   "on": 0.19,
+   "off": 6,
+   "start": 9.73,
+   "end": 15.54
+  },
+  {
+   "id": "l03",
+   "speaker": "mira",
+   "scene": "round1",
+   "text": "Hey!",
+   "at": 15.78,
+   "on": 0.11,
+   "off": 0.73,
+   "start": 15.89,
+   "end": 16.51
+  },
+  {
+   "id": "n3",
+   "speaker": "narrator",
+   "scene": "paper",
+   "text": "Next, watch their arm. If it rotates while the elbow moves out, the hand has room to spread open. That's paper, so throw scissors.",
+   "at": 16.74,
+   "on": 0.17,
+   "off": 11.3,
+   "start": 16.91,
+   "end": 28.04
+  },
+  {
+   "id": "n4",
+   "speaker": "narrator",
+   "scene": "rock",
+   "text": "And if their hand tightens and rises, it's almost certainly rock. Throw paper.",
+   "at": 28.4,
+   "on": 0.09,
+   "off": 6.24,
+   "start": 28.49,
+   "end": 34.64
+  },
+  {
+   "id": "l04",
+   "speaker": "mira",
+   "scene": "end",
+   "text": "How do you keep winning?!",
+   "at": 35.02,
+   "on": 0.07,
+   "off": 2.08,
+   "start": 35.09,
+   "end": 37.1
+  },
+  {
+   "id": "l05",
+   "speaker": "niko",
+   "scene": "end",
+   "text": "It's all in the hands.",
+   "at": 37.39,
+   "on": 0.01,
+   "off": 1.44,
+   "start": 37.4,
+   "end": 38.83
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "startFrame": 0,
+   "endFrame": 131
+  },
+  {
+   "id": "flash",
+   "startFrame": 131,
+   "endFrame": 283
+  },
+  {
+   "id": "round1",
+   "startFrame": 283,
+   "endFrame": 498
+  },
+  {
+   "id": "paper",
+   "startFrame": 498,
+   "endFrame": 846
+  },
+  {
+   "id": "rock",
+   "startFrame": 846,
+   "endFrame": 1044
+  },
+  {
+   "id": "end",
+   "startFrame": 1044,
+   "endFrame": 1222
+  }
+ ],
+ "events": {
+  "hook": {
+   "t": 0.384,
+   "contact": 12
+  },
+  "slamBar": {
+   "t": 0.91,
+   "contact": 27,
+   "sfx": "wrapperSlap"
+  },
+  "rpsTitle": {
+   "t": 1.344,
+   "contact": 40
+  },
+  "youreOn": {
+   "t": 3.078,
+   "contact": 92,
+   "sfx": "knuckles"
+  },
+  "flash": {
+   "t": 5,
+   "contact": 150,
+   "sfx": "flashSparkle"
+  },
+  "mind": {
+   "t": 8.822,
+   "contact": 265,
+   "sfx": "bubblePop"
+  },
+  "likely": {
+   "t": 10.557,
+   "contact": 317
+  },
+  "scissorsThink": {
+   "t": 11.241,
+   "contact": 337,
+   "sfx": "shimmer"
+  },
+  "pump1": {
+   "t": 13.73,
+   "contact": 412
+  },
+  "win1": {
+   "t": 15.03,
+   "contact": 451,
+   "sfx": "slam"
+  },
+  "win1b": {
+   "t": 15.62,
+   "contact": 469,
+   "sfx": "ding"
+  },
+  "hey": {
+   "t": 16.268,
+   "contact": 488,
+   "sfx": "thump"
+  },
+  "arm": {
+   "t": 18.44,
+   "contact": 553,
+   "sfx": "panelIn"
+  },
+  "rotates": {
+   "t": 19.86,
+   "contact": 596,
+   "sfx": "twist"
+  },
+  "elbowOut": {
+   "t": 21.7,
+   "contact": 651,
+   "sfx": "swoosh"
+  },
+  "spread": {
+   "t": 23.677,
+   "contact": 710,
+   "sfx": "fan"
+  },
+  "paperSay": {
+   "t": 25.78,
+   "contact": 773
+  },
+  "pump2": {
+   "t": 26.583,
+   "contact": 797
+  },
+  "win2": {
+   "t": 27.261,
+   "contact": 818,
+   "sfx": "slam"
+  },
+  "win2b": {
+   "t": 28.23,
+   "contact": 847,
+   "sfx": "ding"
+  },
+  "drop": {
+   "t": 28.54,
+   "contact": 856
+  },
+  "tightens": {
+   "t": 29.347,
+   "contact": 880,
+   "sfx": "squeeze"
+  },
+  "rises": {
+   "t": 30.187,
+   "contact": 906,
+   "sfx": "rise"
+  },
+  "rockSay": {
+   "t": 32.592,
+   "contact": 978
+  },
+  "pump3": {
+   "t": 33.163,
+   "contact": 995
+  },
+  "reveal": {
+   "t": 34.13,
+   "contact": 1024,
+   "sfx": "boom"
+  },
+  "how": {
+   "t": 35.44,
+   "contact": 1063,
+   "sfx": "slideAway"
+  },
+  "hands": {
+   "t": 38.073,
+   "contact": 1142,
+   "sfx": "chocSnap"
+  },
+  "crunch": {
+   "t": 39.18,
+   "contact": 1175,
+   "sfx": "crunch"
+  }
+ },
+ "pages": [
+  {
+   "text": "Last chocolate bar.",
+   "speaker": "niko",
+   "start": 0.324,
+   "end": 1.284,
+   "em": [
+    "chocolate"
+   ]
+  },
+  {
+   "text": "Rock, paper, scissors for it!",
+   "speaker": "niko",
+   "start": 1.284,
+   "end": 3.118,
+   "em": [
+    "scissors"
+   ]
+  },
+  {
+   "text": "Oh, you're on.",
+   "speaker": "mira",
+   "start": 3.118,
+   "end": 4.82,
+   "em": [
+    "on"
+   ]
+  },
+  {
+   "text": "Quickly flash scissors with your hand,",
+   "speaker": "narrator",
+   "start": 4.82,
+   "end": 7.01,
+   "em": [
+    "flash"
+   ]
+  },
+  {
+   "text": "and that image sticks in their mind.",
+   "speaker": "narrator",
+   "start": 7.01,
+   "end": 9.72,
+   "em": [
+    "mind"
+   ]
+  },
+  {
+   "text": "Now they're more likely to throw scissors",
+   "speaker": "narrator",
+   "start": 9.72,
+   "end": 11.85,
+   "em": [
+    "scissors"
+   ]
+  },
+  {
+   "text": "without realizing it, so you throw rock.",
+   "speaker": "narrator",
+   "start": 11.85,
+   "end": 16.208,
+   "em": [
+    "rock"
+   ]
+  },
+  {
+   "text": "Hey!",
+   "speaker": "mira",
+   "start": 16.208,
+   "end": 16.936,
+   "em": [
+    "hey"
+   ]
+  },
+  {
+   "text": "Next, watch their arm.",
+   "speaker": "narrator",
+   "start": 16.936,
+   "end": 19.16,
+   "em": [
+    "arm"
+   ]
+  },
+  {
+   "text": "If it rotates while the elbow moves out,",
+   "speaker": "narrator",
+   "start": 19.16,
+   "end": 22.3,
+   "em": [
+    "elbow"
+   ]
+  },
+  {
+   "text": "the hand has room to spread open.",
+   "speaker": "narrator",
+   "start": 22.3,
+   "end": 24.904,
+   "em": [
+    "spread"
+   ]
+  },
+  {
+   "text": "That's paper, so throw scissors.",
+   "speaker": "narrator",
+   "start": 24.904,
+   "end": 28.48,
+   "em": [
+    "paper"
+   ]
+  },
+  {
+   "text": "And if their hand tightens and rises,",
+   "speaker": "narrator",
+   "start": 28.48,
+   "end": 31.113,
+   "em": [
+    "tightens"
+   ]
+  },
+  {
+   "text": "it's almost certainly rock. Throw paper.",
+   "speaker": "narrator",
+   "start": 31.113,
+   "end": 35.34,
+   "em": [
+    "rock"
+   ]
+  },
+  {
+   "text": "How do you keep winning?!",
+   "speaker": "mira",
+   "start": 35.38,
+   "end": 37.543,
+   "em": [
+    "winning"
+   ]
+  },
+  {
+   "text": "It's all in the hands.",
+   "speaker": "niko",
+   "start": 37.543,
+   "end": 39.53,
+   "em": [
+    "hands"
+   ]
+  }
+ ],
+ "words": [
+  {
+   "text": "Last",
+   "n": "last",
+   "start": 0.384,
+   "end": 0.48,
+   "line": "l01",
+   "speaker": "niko"
+  },
+  {
+   "text": "chocolate",
+   "n": "chocolate",
+   "start": 0.52,
+   "end": 0.88,
+   "line": "l01",
+   "speaker": "niko"
+  },
+  {
+   "text": "bar.",
+   "n": "bar",
+   "start": 0.96,
+   "end": 1.28,
+   "line": "l01",
+   "speaker": "niko"
+  },
+  {
+   "text": "Rock,",
+   "n": "rock",
+   "start": 1.344,
+   "end": 1.68,
+   "line": "l01",
+   "speaker": "niko"
+  },
+  {
+   "text": "paper,",
+   "n": "paper",
+   "start": 1.707,
+   "end": 1.92,
+   "line": "l01",
+   "speaker": "niko"
+  },
+  {
+   "text": "scissors",
+   "n": "scissors",
+   "start": 1.956,
+   "end": 2.24,
+   "line": "l01",
+   "speaker": "niko"
+  },
+  {
+   "text": "for",
+   "n": "for",
+   "start": 2.28,
+   "end": 2.4,
+   "line": "l01",
+   "speaker": "niko"
+  },
+  {
+   "text": "it!",
+   "n": "it",
+   "start": 2.453,
+   "end": 2.8,
+   "line": "l01",
+   "speaker": "niko"
+  },
+  {
+   "text": "Oh,",
+   "n": "oh",
+   "start": 3.178,
+   "end": 3.29,
+   "line": "l02",
+   "speaker": "mira"
+  },
+  {
+   "text": "you're",
+   "n": "youre",
+   "start": 3.33,
+   "end": 3.69,
+   "line": "l02",
+   "speaker": "mira"
+  },
+  {
+   "text": "on.",
+   "n": "on",
+   "start": 3.823,
+   "end": 4.81,
+   "line": "l02",
+   "speaker": "mira"
+  },
+  {
+   "text": "Quickly",
+   "n": "quickly",
+   "start": 4.88,
+   "end": 4.95,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "flash",
+   "n": "flash",
+   "start": 5.03,
+   "end": 5.43,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "scissors",
+   "n": "scissors",
+   "start": 5.483,
+   "end": 5.91,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "with",
+   "n": "with",
+   "start": 5.942,
+   "end": 6.07,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "your",
+   "n": "your",
+   "start": 6.086,
+   "end": 6.15,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "hand,",
+   "n": "hand",
+   "start": 6.246,
+   "end": 7.03,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "and",
+   "n": "and",
+   "start": 7.07,
+   "end": 7.19,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "that",
+   "n": "that",
+   "start": 7.238,
+   "end": 7.43,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "image",
+   "n": "image",
+   "start": 7.51,
+   "end": 7.91,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "sticks",
+   "n": "sticks",
+   "start": 7.99,
+   "end": 8.47,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "in",
+   "n": "in",
+   "start": 8.523,
+   "end": 8.63,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "their",
+   "n": "their",
+   "start": 8.657,
+   "end": 8.79,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "mind.",
+   "n": "mind",
+   "start": 8.902,
+   "end": 9.43,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Now",
+   "n": "now",
+   "start": 9.78,
+   "end": 10.02,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "they're",
+   "n": "theyre",
+   "start": 10.052,
+   "end": 10.34,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "more",
+   "n": "more",
+   "start": 10.372,
+   "end": 10.5,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "likely",
+   "n": "likely",
+   "start": 10.557,
+   "end": 10.9,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "to",
+   "n": "to",
+   "start": 10.927,
+   "end": 10.98,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "throw",
+   "n": "throw",
+   "start": 11.02,
+   "end": 11.22,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "scissors",
+   "n": "scissors",
+   "start": 11.291,
+   "end": 11.86,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "without",
+   "n": "without",
+   "start": 11.91,
+   "end": 12.26,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "realizing",
+   "n": "realizing",
+   "start": 12.316,
+   "end": 12.82,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "it...",
+   "n": "it",
+   "start": 12.9,
+   "end": 13.7,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "so",
+   "n": "so",
+   "start": 13.78,
+   "end": 13.94,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "you",
+   "n": "you",
+   "start": 14.06,
+   "end": 14.42,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "throw",
+   "n": "throw",
+   "start": 14.513,
+   "end": 14.98,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "rock.",
+   "n": "rock",
+   "start": 15.06,
+   "end": 15.54,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Hey!",
+   "n": "hey",
+   "start": 16.268,
+   "end": 16.42,
+   "line": "l03",
+   "speaker": "mira"
+  },
+  {
+   "text": "Next,",
+   "n": "next",
+   "start": 16.996,
+   "end": 17.62,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "watch",
+   "n": "watch",
+   "start": 17.687,
+   "end": 18.02,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "their",
+   "n": "their",
+   "start": 18.06,
+   "end": 18.26,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "arm.",
+   "n": "arm",
+   "start": 18.44,
+   "end": 18.98,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "If",
+   "n": "if",
+   "start": 19.22,
+   "end": 19.7,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "it",
+   "n": "it",
+   "start": 19.727,
+   "end": 19.78,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "rotates",
+   "n": "rotates",
+   "start": 19.86,
+   "end": 20.42,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "while",
+   "n": "while",
+   "start": 20.46,
+   "end": 20.66,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 20.7,
+   "end": 20.82,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "elbow",
+   "n": "elbow",
+   "start": 20.887,
+   "end": 21.22,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "moves",
+   "n": "moves",
+   "start": 21.287,
+   "end": 21.62,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "out,",
+   "n": "out",
+   "start": 21.7,
+   "end": 22.34,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 22.36,
+   "end": 22.42,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "hand",
+   "n": "hand",
+   "start": 22.5,
+   "end": 22.82,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "has",
+   "n": "has",
+   "start": 22.9,
+   "end": 23.14,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "room",
+   "n": "room",
+   "start": 23.204,
+   "end": 23.46,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "to",
+   "n": "to",
+   "start": 23.513,
+   "end": 23.62,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "spread",
+   "n": "spread",
+   "start": 23.677,
+   "end": 24.02,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "open.",
+   "n": "open",
+   "start": 24.116,
+   "end": 24.82,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "That's",
+   "n": "thats",
+   "start": 24.964,
+   "end": 25.7,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "paper,",
+   "n": "paper",
+   "start": 25.78,
+   "end": 26.58,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "so",
+   "n": "so",
+   "start": 26.633,
+   "end": 26.74,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "throw",
+   "n": "throw",
+   "start": 26.82,
+   "end": 27.22,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "scissors.",
+   "n": "scissors",
+   "start": 27.291,
+   "end": 28.18,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "And",
+   "n": "and",
+   "start": 28.54,
+   "end": 28.56,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "if",
+   "n": "if",
+   "start": 28.613,
+   "end": 28.72,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "their",
+   "n": "their",
+   "start": 28.747,
+   "end": 28.88,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "hand",
+   "n": "hand",
+   "start": 28.96,
+   "end": 29.28,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "tightens",
+   "n": "tightens",
+   "start": 29.347,
+   "end": 29.92,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "and",
+   "n": "and",
+   "start": 29.96,
+   "end": 30.08,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "rises,",
+   "n": "rises",
+   "start": 30.187,
+   "end": 31.12,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "it's",
+   "n": "its",
+   "start": 31.173,
+   "end": 31.36,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "almost",
+   "n": "almost",
+   "start": 31.429,
+   "end": 31.84,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "certainly",
+   "n": "certainly",
+   "start": 31.904,
+   "end": 32.48,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "rock.",
+   "n": "rock",
+   "start": 32.592,
+   "end": 33.041,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Throw",
+   "n": "throw",
+   "start": 33.213,
+   "end": 34.08,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "paper.",
+   "n": "paper",
+   "start": 34.16,
+   "end": 34.64,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "How",
+   "n": "how",
+   "start": 35.44,
+   "end": 35.5,
+   "line": "l04",
+   "speaker": "mira"
+  },
+  {
+   "text": "do",
+   "n": "do",
+   "start": 35.58,
+   "end": 35.74,
+   "line": "l04",
+   "speaker": "mira"
+  },
+  {
+   "text": "you",
+   "n": "you",
+   "start": 35.8,
+   "end": 35.98,
+   "line": "l04",
+   "speaker": "mira"
+  },
+  {
+   "text": "keep",
+   "n": "keep",
+   "start": 36.044,
+   "end": 36.3,
+   "line": "l04",
+   "speaker": "mira"
+  },
+  {
+   "text": "winning?!",
+   "n": "winning",
+   "start": 36.39,
+   "end": 37.1,
+   "line": "l04",
+   "speaker": "mira"
+  },
+  {
+   "text": "It's",
+   "n": "its",
+   "start": 37.603,
+   "end": 37.75,
+   "line": "l05",
+   "speaker": "niko"
+  },
+  {
+   "text": "all",
+   "n": "all",
+   "start": 37.78,
+   "end": 37.87,
+   "line": "l05",
+   "speaker": "niko"
+  },
+  {
+   "text": "in",
+   "n": "in",
+   "start": 37.897,
+   "end": 37.95,
+   "line": "l05",
+   "speaker": "niko"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 37.97,
+   "end": 38.03,
+   "line": "l05",
+   "speaker": "niko"
+  },
+  {
+   "text": "hands.",
+   "n": "hands",
+   "start": 38.123,
+   "end": 38.83,
+   "line": "l05",
+   "speaker": "niko"
+  }
+ ]
+}
