@@ -1,7 +1,8 @@
 # Handoff — where 09-chocolate stands (2026-11-29)
 
-**Next action:** the user listens to `out/rps-audio-mix.mp3` (also `public/rps/mix-preview.mp3`, in git) and answers
-**A) approved → start the picture** or **B) change something**. Ask with those explicit options (root learning 18e).
+**Next action:** audio approved ("a"). Blocking preview built (`src/episodes/rps/{layout,build,Episode}.tsx`) →
+user reviews `out/rps-blocking.mp4` (half-res; re-render on another machine with the README command) and answers
+**A) approved → polish + final** or **B) change something**.
 
 ## Decided with the user
 - Reference = rock-paper-scissors mind trick (WhatsApp video, copied to `reference/ref.mp4`, gitignored; analysis in `docs/reference-analysis.md`).

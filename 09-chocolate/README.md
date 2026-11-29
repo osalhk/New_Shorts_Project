@@ -1,6 +1,6 @@
 # 09-chocolate — Win the last chocolate bar with rock-paper-scissors psychology
 
-**Status:** audio mix awaiting approval
+**Status:** audio approved ("a") → blocking preview `out/rps-blocking.mp4` (half-res) awaiting approval
 **Spec:** 1080×1920, 30 fps, 1222 frames (40.7 s). Voices: narrator Callum, Niko = Liam, Mira = Sarah (ElevenLabs v3, per-line takes).
 Re-creation of the user's RPS mind-trick reference (`reference/`, gitignored) — see `docs/reference-analysis.md`, `docs/plan.md` (incl. SEO pack).
 
@@ -11,11 +11,29 @@ npm install && npx remotion studio
 
 ## Layout
 - `docs/` plans · `scripts/` pipelines · `src/episodes/rps/` script + timeline + picture · `public/rps/` takes, sfx, mix
-- `src/episodes/_onion08/`, `src/ref07/` = code carried over from 08/07 to port from (removed once the picture is built)
+
+## Compositions
+| Id | What |
+|----|------|
+| `RPS` | the short (with mix) |
+| `RPSDebug` | same, silent (stills) |
 
 ## Regenerating audio
 ```bash
 npx tsx scripts/audio/tts.ts [lineId ...] && npx tsx scripts/audio/stt-check.ts
 npx tsx scripts/audio/gen-sfx.ts
 npx tsx scripts/audio/build-timeline.ts && npx tsx scripts/audio/mix.ts && npx tsx scripts/audio/check-sync.ts
+```
+
+## Checks before a render
+```bash
+npx tsx scripts/check-hands.ts && npx tsc --noEmit -p . && npx remotion bundle --out-dir build
+scripts/stills.sh 10 160 280 456 615 720 822 935 1028 1195   # → out/sheet-all.jpg
+```
+
+## Render
+```bash
+npx remotion render build RPS out/rps-blocking.mp4 --scale=0.5 --concurrency=1   # preview
+npx remotion render build RPS out/rps-chocolate.mp4 --concurrency=1               # final
+npx tsx scripts/audio/srt.ts out/rps-chocolate.srt
 ```

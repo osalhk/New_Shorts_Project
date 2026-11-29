@@ -7,7 +7,7 @@ import * as THREE from "three";
  * knuckle creases, palm lines, sleeve cuff. Right hand, back of hand +y, fingers point -z.
  * Scale: palm ≈ 0.92 units wide (≈ 8.5 cm), so 1 unit ≈ 9 cm in macro sets.
  */
-export type FingerPose = { index: number; middle: number; ring: number; pinky: number; thumb: number; thumbLift: number; spread?: number };
+export type FingerPose = { index: number; middle: number; ring: number; pinky: number; thumb: number; thumbLift: number; spread?: number; /** 09: scissors V — middle splays away from index */ vee?: number };
 export const HAND_POSES: Record<string, FingerPose> = {
   relaxed: { index: 0.25, middle: 0.3, ring: 0.35, pinky: 0.4, thumb: 0.3, thumbLift: 0 },
   point: { index: 0.05, middle: 0.9, ring: 0.95, pinky: 0.95, thumb: 0.8, thumbLift: 0 },
@@ -15,6 +15,13 @@ export const HAND_POSES: Record<string, FingerPose> = {
   grip: { index: 0.75, middle: 0.8, ring: 0.85, pinky: 0.85, thumb: 0.9, thumbLift: 0.1 },
   pinch: { index: 0.55, middle: 0.6, ring: 0.7, pinky: 0.75, thumb: 1, thumbLift: 0.25 },
   flat: { index: 0.03, middle: 0.03, ring: 0.03, pinky: 0.05, thumb: 0.05, thumbLift: -0.15, spread: 0.05 },
+  // 09 rock-paper-scissors
+  rock: { index: 0.95, middle: 0.95, ring: 0.95, pinky: 0.95, thumb: 0.9, thumbLift: 0.05 },
+  tight: { index: 1.05, middle: 1.05, ring: 1.05, pinky: 1.05, thumb: 1.0, thumbLift: 0.1 },
+  paper: { index: 0.02, middle: 0.02, ring: 0.03, pinky: 0.05, thumb: 0.1, thumbLift: -0.1, spread: 0.04 },
+  spread: { index: 0.25, middle: 0.25, ring: 0.3, pinky: 0.35, thumb: 0.35, thumbLift: -0.05, spread: 0.08 },
+  scissors: { index: 0.02, middle: 0.02, ring: 0.97, pinky: 0.97, thumb: 0.9, thumbLift: 0.05, spread: 0.12, vee: 0.2 },
+  snipped: { index: 0.05, middle: 0.05, ring: 0.97, pinky: 0.97, thumb: 0.9, thumbLift: 0.05, spread: 0.0, vee: 0.0 },
 };
 export const mixPose = (a: FingerPose, b: FingerPose, t: number): FingerPose => ({
   index: a.index + (b.index - a.index) * t,
@@ -24,10 +31,11 @@ export const mixPose = (a: FingerPose, b: FingerPose, t: number): FingerPose => 
   thumb: a.thumb + (b.thumb - a.thumb) * t,
   thumbLift: a.thumbLift + (b.thumbLift - a.thumbLift) * t,
   spread: (a.spread ?? 0) + ((b.spread ?? 0) - (a.spread ?? 0)) * t,
+  vee: (a.vee ?? 0) + ((b.vee ?? 0) - (a.vee ?? 0)) * t,
 });
 
 type Skin = { skin: string; shade: string; nail: string; sleeve?: string; cuff?: string };
-export type Who = "niko" | "mira" | "glove" | "rafi" | "theo" | "jo";
+export type Who = "niko" | "mira" | "glove" | "rafi" | "theo" | "jo" | "castNiko" | "castMira";
 export const SKINS: Record<Who, Skin> = {
   niko: { skin: "#9a6240", shade: "#7f4f33", nail: "#d9b3a0", sleeve: "#1f8a86", cuff: "#f1e6cf" },
   mira: { skin: "#6f4127", shade: "#5a3420", nail: "#c79a86", sleeve: "#6d3a73", cuff: "#f1e6cf" },
@@ -35,6 +43,9 @@ export const SKINS: Record<Who, Skin> = {
   glove: { skin: "#c9a26b", shade: "#a8834f", nail: "#c9a26b", sleeve: "#6d3a73", cuff: "#b88a50" },
   rafi: { skin: "#c98e64", shade: "#b07650", nail: "#e8c2ae" },
   jo: { skin: "#6a3f25", shade: "#56321d", nail: "#c79a86" },
+  // 09: the 08 fair-skin cast (sleeve drawn by smoothArms)
+  castNiko: { skin: "#f6bb90", shade: "#de9c72", nail: "#fbd9c4" },
+  castMira: { skin: "#fbbd9c", shade: "#e3a17f", nail: "#fde0d0" },
   theo: { skin: "#d89e78", shade: "#bd845f", nail: "#ecc6b0", sleeve: "#e2a93b", cuff: "#f2c86a" },
 };
 /** wrist position in hand-local units (where the forearm meets the heel of the palm) */
@@ -83,9 +94,11 @@ const Finger: React.FC<{ x: number; curl: number; len: number; s: Skin; splay?: 
 );
 
 /** Right hand. Mirror with scale-x -1 for a left hand. */
-export const MacroHand: React.FC<{ pose: FingerPose; who?: Who; sleeve?: boolean; hl?: { middle?: number; thumb?: number } }> = ({ pose, who = "niko", sleeve = true, hl }) => {
+export const MacroHand: React.FC<{ pose: FingerPose; who?: Who; sleeve?: boolean; hl?: { middle?: number; thumb?: number }; glow?: number }> = ({ pose, who = "niko", sleeve = true, hl, glow = 0 }) => {
   const s = SKINS[who];
   const sp = pose.spread ?? 0;
+  const vee = pose.vee ?? 0;
+  const g = glow > 0.01 ? glow : 0;
   return (
     <group>
       <RoundedBox args={[0.92, 0.27, 0.98]} radius={0.12} smoothness={6} castShadow receiveShadow>
@@ -118,18 +131,24 @@ export const MacroHand: React.FC<{ pose: FingerPose; who?: Who; sleeve?: boolean
           </RoundedBox>
         </>
       ) : null}
-      <Finger x={-0.33} curl={pose.index} len={0.35} s={s} splay={0.06 + sp} />
-      <Finger x={-0.11} curl={pose.middle} len={0.38} s={s} splay={0.02} hl={hl?.middle} />
-      <Finger x={0.11} curl={pose.ring} len={0.35} s={s} splay={-0.02 - sp * 0.5} />
-      <Finger x={0.33} curl={pose.pinky} len={0.28} s={s} splay={-0.07 - sp} />
+      {g ? (
+        // 09: yellow glow shell (reference look) — palm + every finger segment
+        <RoundedBox args={[1.08, 0.43, 1.14]} radius={0.2} smoothness={4}>
+          <meshBasicMaterial color={HL} transparent opacity={0.42 * g} toneMapped={false} depthWrite={false} />
+        </RoundedBox>
+      ) : null}
+      <Finger x={-0.33} curl={pose.index} len={0.35} s={s} splay={0.06 + sp + vee} hl={g} />
+      <Finger x={-0.11} curl={pose.middle} len={0.38} s={s} splay={0.02 - vee} hl={g || hl?.middle} />
+      <Finger x={0.11} curl={pose.ring} len={0.35} s={s} splay={-0.02 - sp * 0.5} hl={g} />
+      <Finger x={0.33} curl={pose.pinky} len={0.28} s={s} splay={-0.07 - sp} hl={g} />
       <group position={[-0.5, 0.05, -0.12]} rotation={[0, 0.9 - pose.thumb * 0.6, 0.35 + pose.thumbLift]}>
         <mesh position={[0.05, -0.02, 0.12]} scale={[1, 0.7, 1.3]}>
           <sphereGeometry args={[0.2, 16, 12]} />
           <meshPhysicalMaterial {...skinMat(s.skin)} />
         </mesh>
-        <Seg len={0.34} w={0.21} s={s} crease hl={hl?.thumb} />
+        <Seg len={0.34} w={0.21} s={s} crease hl={g || hl?.thumb} />
         <group position={[0, 0, -0.34]} rotation={[0, -0.5 * pose.thumb, 0]}>
-          <Seg len={0.3} w={0.2} s={s} nail hl={hl?.thumb} />
+          <Seg len={0.3} w={0.2} s={s} nail hl={g || hl?.thumb} />
         </group>
       </group>
     </group>

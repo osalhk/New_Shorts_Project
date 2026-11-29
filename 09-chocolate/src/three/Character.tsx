@@ -248,7 +248,8 @@ type Props = {
   /** IK arms as one continuous tapered limb: rounded shoulder, elbow and wrist joints + cuff (no box seams) */
   smoothArms?: boolean;
 };
-export type Reach = { a: Vec3 | null; b: Vec3 | null; u: number };
+/** pole: optional torso-local elbow pole (09: "elbow moves out" tell); default back/down */
+export type Reach = { a: Vec3 | null; b: Vec3 | null; u: number; pole?: Vec3 };
 const DOWN = new THREE.Vector3(0, -1, 0);
 /** box segment hanging from `a` to `b` (arm parts in IK mode) */
 /** tapered limb from a (radius r0) to b (radius r1) with ball joints at both ends → continuous, seamless */
@@ -438,7 +439,7 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
       };
       const A = tl(rc.a), B = tl(rc.b);
       const T: Vec3 = [A[0] + (B[0] - A[0]) * rc.u, A[1] + (B[1] - A[1]) * rc.u, A[2] + (B[2] - A[2]) * rc.u];
-      const k = ik2(S, T, 0.33, 0.34, [side * 0.4, -0.5, -1]);
+      const k = ik2(S, T, 0.33, 0.34, rc.pole ?? [side * 0.4, -0.5, -1]);
       if (smoothArms) {
         // cuff: a short ring just behind the wrist, along the forearm
         const fe = new THREE.Vector3(...k.t).sub(new THREE.Vector3(...k.e)).normalize();
