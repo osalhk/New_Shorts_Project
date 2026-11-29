@@ -24,6 +24,7 @@ export type PoseName =
   | "point"
   | "explain"
   | "lean"
+  | "reachIn"
   | "inspect"
   | "startled"
   | "celebrate"

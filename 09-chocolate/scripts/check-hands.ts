@@ -3,7 +3,7 @@
  * Usage: npx tsx scripts/check-hands.ts [frames...]   (prints those frames in detail)
  */
 import { FRAMES, NIKO_HAND, MIRA_HAND } from "../src/episodes/rps/build";
-import { TOP, TABLE_R, HK, SCALE, handQuat, originFromWrist } from "../src/episodes/rps/layout";
+import { TOP, TABLE_R, TABLE_Z, HK, SCALE, handQuat, originFromWrist } from "../src/episodes/rps/layout";
 
 const d = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 let bad = 0;
@@ -26,7 +26,7 @@ for (let g = 0; g < FRAMES; g++) {
   const a = origin(NIKO_HAND[g], SCALE.castNiko), b = origin(MIRA_HAND[g], SCALE.castMira);
   const dd = d(a, b); if (dd < minD) { minD = dd; mf = g; }
   for (const o of [a, b]) {
-    const over = Math.hypot(o[0], o[2] - 0.0) < TABLE_R + 0.05;
+    const over = Math.hypot(o[0], o[2] - TABLE_Z) < TABLE_R + 0.05;
     const depth = TOP + 0.015 - o[1];
     if (over && depth > below) { below = depth; bf = g; }
   }

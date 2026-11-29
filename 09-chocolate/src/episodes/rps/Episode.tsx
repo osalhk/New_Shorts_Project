@@ -18,9 +18,9 @@ import { RB } from "../../three/Props";
 import { Stage } from "../../three/Stage";
 import { Apartment } from "./Apartment";
 import { camAt, FPS, FRAMES, handAt, stateAt, type SolvedHand } from "./build";
+import { barAt } from "./build";
 import {
-  armWorld, BAR, BAR_AT, barDrop, barSlide, CRUNCH, DEFAULT_POLE, ELBOW_OUT, ev, HK, handQuat, MIRA_POS, originFromWrist, ROUNDS,
-  SCALE, SLAM, SNAP, TABLE_R, TOP,
+  BAR, CRUNCH, ev, HK, handQuat, MIRA_POS, MOUTH_AT, originFromWrist, PINCH_LOCAL, ROUNDS, SCALE, SNAP, TABLE_R, TABLE_Z, TOP,
 } from "./layout";
 import TL from "./timeline.json";
 
@@ -30,7 +30,7 @@ const GLOW = "#ffd54a";
 
 /* ---------------- set pieces ---------------- */
 const Table: React.FC = () => (
-  <group>
+  <group position={[0, 0, TABLE_Z]}>
     <mesh position={[0, TOP - 0.022, 0]} castShadow receiveShadow>
       <cylinderGeometry args={[TABLE_R, TABLE_R, 0.044, 48]} />
       <meshStandardMaterial color="#d9a25f" roughness={0.55} />
@@ -188,9 +188,9 @@ const TellArrows: React.FC<{ cam: Cam; g: number }> = ({ cam, g }) => {
     const t0 = ev("elbowOut");
     const { p, o } = life(g, t0, 16, 60);
     if (o > 0.01) {
-      const st = stateAt("castMira", t0);
-      const e0 = armWorld(st, 1, SCALE.castMira, handAt("mira", t0).W, DEFAULT_POLE(1)).E;
-      const e1 = armWorld(st, 1, SCALE.castMira, handAt("mira", t0 + 24).W, ELBOW_OUT).E;
+      // the real (solved) elbow before and after it moves out
+      const e0 = handAt("mira", t0 - 2).E;
+      const e1 = handAt("mira", t0 + 24).E;
       const A = project(cam, e0), B = project(cam, e1);
       const dx = B.x - A.x, dy = B.y - A.y, L = Math.max(1, Math.hypot(dx, dy));
       const ux = dx / L, uy = dy / L;
@@ -313,14 +313,19 @@ export const ChocolateRPS: React.FC<{ withAudio: boolean }> = ({ withAudio }) =>
   const niko = handAt("niko", g), mira = handAt("mira", g);
   const nSt = stateAt("castNiko", g), mSt = stateAt("castMira", g);
 
-  // bar: carried down under Niko's palm, lands on slamBar, slid to Niko on "how"
-  const barP: Vec3 = [BAR_AT[0] + barSlide(g), TOP + (g < SLAM ? barDrop(g) : 0), BAR_AT[2]];
-  // snapped piece: breaks off on "hands" and rides between Niko's thumb and index; bitten on the crunch
+  // bar: carried by Niko's palm (slap, drag) — same function the collision gate uses
+  const barP = barAt(g);
+  // snapped piece: breaks off on "hands", rides at the thumb–index pinch, popped into the mouth on the crunch
   const pieceOff = g >= SNAP;
   const hk = HK(SCALE.castNiko);
   const nq = handQuat(niko.F, niko.B);
-  const pinch = new THREE.Vector3(-0.45, -0.32, -1.15).multiplyScalar(hk).applyQuaternion(nq).add(new THREE.Vector3(...originFromWrist(niko.W, nq, hk)));
-  const pieceScale = 1 - 0.55 * clamp((g - CRUNCH) / 3) - 0.45 * clamp((g - CRUNCH - 18) / 3);
+  const pinch = new THREE.Vector3(...PINCH_LOCAL).multiplyScalar(hk).applyQuaternion(nq).add(new THREE.Vector3(...originFromWrist(niko.W, nq, hk)));
+  const pop = easeInOut(clamp((g - (CRUNCH - 7)) / 7));
+  // the snapped column starts exactly where it sat on the bar and settles into the fingers over 4 frames
+  const onBar = new THREE.Vector3(barP[0] - BAR.len / 2 + SQ / 2, barP[1], barP[2]);
+  const held = onBar.clone().lerp(pinch, easeInOut(clamp((g - SNAP) / 4)));
+  const piecePos = held.lerp(new THREE.Vector3(...MOUTH_AT), pop).add(new THREE.Vector3(0, 0.05 * Math.sin(Math.PI * pop), 0));
+  const pieceScale = 1 - clamp((g - CRUNCH + 1) / 3);
 
   return (
     <AbsoluteFill style={{ background: "#1d3f45" }}>
@@ -331,7 +336,7 @@ export const ChocolateRPS: React.FC<{ withAudio: boolean }> = ({ withAudio }) =>
         {!pieceOff ? (
           <group position={[barP[0] - BAR.len / 2 + SQ / 2, barP[1], barP[2]]}><Piece /></group>
         ) : pieceScale > 0.02 ? (
-          <group position={pinch} quaternion={nq} scale={pieceScale}>
+          <group position={piecePos} quaternion={nq} scale={pieceScale}>
             <group rotation={[0.3, 0, 0.5]} position={[0, -0.01, 0]}><Piece /></group>
           </group>
         ) : null}

@@ -60,6 +60,8 @@ export const POSES: Record<PoseName, PoseParams> = {
   point: { ...P0, lean: 0.05, twist: -0.12, rShX: -1.5, rShZ: 0.12, rEl: 0.06, lEl: 0.3, headPitch: 0.05 },
   explain: { ...P0, lean: 0.05, lShX: -0.55, lShZ: 0.3, lEl: 1.25, rShX: -0.5, rShZ: 0.3, rEl: 1.2 },
   lean: { ...P0, lean: 0.38, headPitch: -0.2, lShX: 0.25, rShX: 0.25, lEl: 0.5, rEl: 0.5 },
+  /** 09: gentle lean toward the table (torso 0.2 rad, head kept up so it never meets the working arm) */
+  reachIn: { ...P0, lean: 0.2, headPitch: 0.12, lShX: 0.15, rShX: 0.15, lEl: 0.35, rEl: 0.35 },
   inspect: {
     ...P0,
     lean: 0.62,

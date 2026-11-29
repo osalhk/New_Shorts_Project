@@ -1,6 +1,6 @@
 # 09-chocolate — Win the last chocolate bar with rock-paper-scissors psychology
 
-**Status:** audio approved ("a") → blocking preview `out/rps-blocking.mp4` (half-res) awaiting approval
+**Status:** audio approved ("a") → blocking v2 `out/rps-blocking-v2.mp4` (half-res, 0 collisions) awaiting approval
 **Spec:** 1080×1920, 30 fps, 1222 frames (40.7 s). Voices: narrator Callum, Niko = Liam, Mira = Sarah (ElevenLabs v3, per-line takes).
 Re-creation of the user's RPS mind-trick reference (`reference/`, gitignored) — see `docs/reference-analysis.md`, `docs/plan.md` (incl. SEO pack).
 
@@ -27,7 +27,7 @@ npx tsx scripts/audio/build-timeline.ts && npx tsx scripts/audio/mix.ts && npx t
 
 ## Checks before a render
 ```bash
-npx tsx scripts/check-hands.ts && npx tsc --noEmit -p . && npx remotion bundle --out-dir build
+npx tsx scripts/check-collisions.ts && npx tsx scripts/check-hands.ts && npx tsc --noEmit -p . && npx remotion bundle --out-dir build
 scripts/stills.sh 10 160 280 456 615 720 822 935 1028 1195   # → out/sheet-all.jpg
 ```
 
