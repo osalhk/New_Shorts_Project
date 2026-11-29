@@ -1,6 +1,6 @@
 # 09-chocolate — Win the last chocolate bar with rock-paper-scissors psychology
 
-**Status:** audio approved ("a") → blocking v2 `out/rps-blocking-v2.mp4` (half-res, 0 collisions) awaiting approval
+**Status:** final v1 rendered — `out/rps-chocolate.mp4` + `out/rps-chocolate.srt` + cover `out/rps-cover.jpg` (audio "a", blocking v2 "A")
 **Spec:** 1080×1920, 30 fps, 1222 frames (40.7 s). Voices: narrator Callum, Niko = Liam, Mira = Sarah (ElevenLabs v3, per-line takes).
 Re-creation of the user's RPS mind-trick reference (`reference/`, gitignored) — see `docs/reference-analysis.md`, `docs/plan.md` (incl. SEO pack).
 
@@ -17,6 +17,7 @@ npm install && npx remotion studio
 |----|------|
 | `RPS` | the short (with mix) |
 | `RPSDebug` | same, silent (stills) |
+| `RPSCover` | 1-frame YouTube cover (round-1 reveal + "WIN EVERY TIME") |
 
 ## Regenerating audio
 ```bash
@@ -37,3 +38,6 @@ npx remotion render build RPS out/rps-blocking.mp4 --scale=0.5 --concurrency=1  
 npx remotion render build RPS out/rps-chocolate.mp4 --concurrency=1               # final
 npx tsx scripts/audio/srt.ts out/rps-chocolate.srt
 ```
+
+## Upload pack
+Title, description, tags, pinned comment: `docs/plan.md` → "YouTube Shorts SEO pack". Cover: `npx remotion still build RPSCover out/rps-cover.jpg`.

@@ -155,11 +155,11 @@ const ArmGlow: React.FC<{ h: SolvedHand; o: number }> = ({ h, o }) => {
 /* ---------------- 2D overlays (projected from world points) ---------------- */
 const Arrow: React.FC<{ d: string; p: number; head: [number, number, number] }> = ({ d, p, head }) => (
   <g>
-    <path d={d} pathLength={1} fill="none" stroke={INK} strokeWidth={26} strokeLinecap="round" strokeDasharray={`${p} 2`} />
-    <path d={d} pathLength={1} fill="none" stroke={GLOW} strokeWidth={15} strokeLinecap="round" strokeDasharray={`${p} 2`} />
+    <path d={d} pathLength={1} fill="none" stroke={INK} strokeWidth={34} strokeLinecap="round" strokeDasharray={`${p} 2`} />
+    <path d={d} pathLength={1} fill="none" stroke={GLOW} strokeWidth={21} strokeLinecap="round" strokeDasharray={`${p} 2`} />
     {p > 0.97 ? (
       <g transform={`translate(${head[0]} ${head[1]}) rotate(${head[2]})`}>
-        <path d="M 22 0 L -18 -22 L -10 0 L -18 22 Z" fill={GLOW} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+        <path d="M 34 0 L -26 -34 L -14 0 L -26 34 Z" fill={GLOW} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
       </g>
     ) : null}
   </g>
@@ -175,7 +175,7 @@ const TellArrows: React.FC<{ cam: Cam; g: number }> = ({ cam, g }) => {
     if (o > 0.01) {
       const mid: Vec3 = [(m.E[0] + m.W[0]) / 2, (m.E[1] + m.W[1]) / 2, (m.E[2] + m.W[2]) / 2];
       const c = project(cam, mid);
-      const R = 95;
+      const R = 150;
       const a0 = -150, a1 = 130;
       const pt = (deg: number) => [c.x + R * Math.cos((deg * Math.PI) / 180), c.y + R * 0.45 * Math.sin((deg * Math.PI) / 180)];
       const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
@@ -194,8 +194,8 @@ const TellArrows: React.FC<{ cam: Cam; g: number }> = ({ cam, g }) => {
       const A = project(cam, e0), B = project(cam, e1);
       const dx = B.x - A.x, dy = B.y - A.y, L = Math.max(1, Math.hypot(dx, dy));
       const ux = dx / L, uy = dy / L;
-      const sx = A.x - ux * 30 + uy * 70, sy = A.y - uy * 30 - ux * 70;
-      const ex = A.x + ux * 150 + uy * 70, ey = A.y + uy * 150 - ux * 70;
+      const sx = A.x - ux * 40 + uy * 90, sy = A.y - uy * 40 - ux * 90;
+      const ex = A.x + ux * 230 + uy * 90, ey = A.y + uy * 230 - ux * 90;
       out.push(<g key="elb" opacity={o}><Arrow d={`M ${sx} ${sy} L ${ex} ${ey}`} p={p} head={[ex, ey, (Math.atan2(uy, ux) * 180) / Math.PI]} /></g>);
     }
   }
@@ -206,7 +206,7 @@ const TellArrows: React.FC<{ cam: Cam; g: number }> = ({ cam, g }) => {
       const hk = HK(SCALE.castMira);
       const q = handQuat(m.F, m.B);
       const c = project(cam, originFromWrist(m.W, q, hk));
-      const x = c.x + 150, y0 = c.y + 110, y1 = c.y - 140;
+      const x = c.x + 170, y0 = c.y + 150, y1 = c.y - 190;
       out.push(<g key="rise" opacity={o}><Arrow d={`M ${x} ${y0} L ${x} ${y1}`} p={p} head={[x, y1, -90]} /></g>);
     }
   }
@@ -267,11 +267,11 @@ const Score: React.FC<{ g: number }> = ({ g }) => {
   const last = [ROUNDS.win1, ROUNDS.win2, ROUNDS.win3].filter((w) => g >= w).pop() ?? -99;
   const pop = 1 + 0.25 * Math.sin(Math.PI * clamp((g - last) / 10));
   return (
-    <div style={{ position: "absolute", top: 170, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: show }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 18, fontFamily, fontWeight: 900, fontSize: 46, color: "#fbf6ea", background: "rgba(28,30,34,0.86)", borderRadius: 26, padding: "8px 26px", border: `4px solid ${GLOW}` }}>
+    <div style={{ position: "absolute", top: 120, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: show }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14, fontFamily, fontWeight: 900, fontSize: 36, color: "#fbf6ea", background: "rgba(28,30,34,0.86)", borderRadius: 26, padding: "5px 20px", border: `3px solid ${GLOW}` }}>
         <span style={{ color: "#7fe3d4" }}>NIKO</span>
         <span style={{ display: "inline-block", transform: `scale(${pop})`, color: GLOW, minWidth: 30, textAlign: "center" }}>{n}</span>
-        <div style={{ width: 40, height: 40, background: CHOC, borderRadius: 6, boxShadow: "inset 0 0 0 4px #7a4428", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, padding: 5, boxSizing: "border-box" }}>
+        <div style={{ width: 32, height: 32, background: CHOC, borderRadius: 6, boxShadow: "inset 0 0 0 4px #7a4428", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, padding: 5, boxSizing: "border-box" }}>
           {[0, 1, 2, 3].map((i) => <div key={i} style={{ background: "#6b3a22", borderRadius: 3 }} />)}
         </div>
         <span style={{ minWidth: 30, textAlign: "center" }}>0</span>
@@ -306,8 +306,9 @@ const Captions: React.FC<{ g: number }> = ({ g }) => {
 };
 
 /* ---------------- the short ---------------- */
-export const ChocolateRPS: React.FC<{ withAudio: boolean }> = ({ withAudio }) => {
-  const g = useCurrentFrame();
+export const ChocolateRPS: React.FC<{ withAudio: boolean; frame?: number }> = ({ withAudio, frame }) => {
+  const cur = useCurrentFrame();
+  const g = frame ?? cur;
   useVideoConfig();
   const cam = camAt(g);
   const niko = handAt("niko", g), mira = handAt("mira", g);
@@ -353,8 +354,19 @@ export const ChocolateRPS: React.FC<{ withAudio: boolean }> = ({ withAudio }) =>
       <TellArrows cam={cam} g={g} />
       <Results cam={cam} g={g} />
       <Score g={g} />
-      <Captions g={g} />
+      {frame === undefined ? <Captions g={g} /> : null}
       {withAudio ? <Audio src={staticFile("rps/mix.wav")} /> : null}
     </AbsoluteFill>
   );
 };
+
+/** YouTube cover: the round-1 reveal (glowing rock vs scissors, Mira shocked) + a punchy title */
+export const RPSCover: React.FC = () => (
+  <AbsoluteFill>
+    <ChocolateRPS withAudio={false} frame={ROUNDS.win1 + 8} />
+    <div style={{ position: "absolute", top: 300, left: 0, right: 0, textAlign: "center", fontFamily, fontWeight: 900, lineHeight: 1.0, transform: "rotate(-3deg)" }}>
+      <div style={{ fontSize: 132, color: GLOW, WebkitTextStroke: `10px ${INK}`, paintOrder: "stroke", textShadow: "0 10px 0 rgba(0,0,0,0.35)" }}>WIN EVERY</div>
+      <div style={{ fontSize: 150, color: "#fbf6ea", WebkitTextStroke: `10px ${INK}`, paintOrder: "stroke", textShadow: "0 10px 0 rgba(0,0,0,0.35)" }}>TIME 🍫</div>
+    </div>
+  </AbsoluteFill>
+);

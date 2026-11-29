@@ -17,7 +17,7 @@ Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned),
 | 06 | [06-sheriff-notch](06-sheriff-notch/) | The sheriff and the tally stick: 3 fake notches, and the sticks that burned Parliament (reference retelling) | Final v1 shipped, 63 s (Chris) | `Sheriff` |
 | 07 | [07-infinite-chocolate](07-infinite-chocolate/) | The infinite chocolate bar: a free square every swap, until the bar runs out (reference re-creation) | Final v1 shipped, 31.6 s (Chris + Rafi reactions) | `Chocolate` |
 | 08 | [08-onion-tears](08-onion-tears/) | Why onions make you cry: Niko interrogates an onion (60 s cartoon-explainer ep re-cut to 34 s, rebuilt) | Final v1 shipped, 34.3 s (Liam/Sarah/Callum, fair-skin cast) | `Onion` |
-| 09 | [09-chocolate](09-chocolate/) | Win the last chocolate bar with 3 rock-paper-scissors psychology tricks (reference re-creation) | Audio mix awaiting approval, 40.7 s (Callum + Liam/Sarah) | `RPS` |
+| 09 | [09-chocolate](09-chocolate/) | Win the last chocolate bar with 3 rock-paper-scissors psychology tricks (reference re-creation) | Final v1 shipped, 40.7 s (Callum + Liam/Sarah), 0-collision gate | `RPS` |
 
 ## Quick start (any short)
 

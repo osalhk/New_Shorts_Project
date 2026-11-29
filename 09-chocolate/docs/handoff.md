@@ -1,6 +1,8 @@
 # Handoff — where 09-chocolate stands (2026-11-29)
 
-**Next action:** audio approved ("a"). Blocking preview built (`src/episodes/rps/{layout,build,Episode}.tsx`) →
+**Status: SHIPPED (final v1).** Earlier notes below.
+
+**Previous next action:** audio approved ("a"). Blocking preview built (`src/episodes/rps/{layout,build,Episode}.tsx`) →
 v1 rejected ("hands are going inside the human bodies") → restaged + `scripts/check-collisions.ts` (0 collisions). User reviews `out/rps-blocking-v2.mp4` (half-res; re-render on another machine with the README command) and answers
 **A) approved → polish + final** or **B) change something**.
 
