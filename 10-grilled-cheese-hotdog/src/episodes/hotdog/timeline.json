@@ -1,0 +1,1267 @@
+{
+ "fps": 30,
+ "durationInFrames": 1119,
+ "lines": [
+  {
+   "id": "n0",
+   "speaker": "narrator",
+   "scene": "hook",
+   "text": "A grilled cheese and a hot dog in one crispy bite!",
+   "at": 0.18,
+   "on": 0.07,
+   "off": 4.4,
+   "start": 0.25,
+   "end": 4.58
+  },
+  {
+   "id": "n1",
+   "speaker": "narrator",
+   "scene": "score",
+   "text": "Score the hot dog on both sides, then throw it on the griddle.",
+   "at": 4.88,
+   "on": 0,
+   "off": 3.12,
+   "start": 4.88,
+   "end": 8
+  },
+  {
+   "id": "n2",
+   "speaker": "narrator",
+   "scene": "grate",
+   "text": "Grate cheese right into a hot dog bun.",
+   "at": 8.3,
+   "on": 0,
+   "off": 2.4,
+   "start": 8.3,
+   "end": 10.7
+  },
+  {
+   "id": "n3",
+   "speaker": "narrator",
+   "scene": "add",
+   "text": "Next, add the hot dog, and another layer of cheese.",
+   "at": 10.95,
+   "on": 0.05,
+   "off": 2.88,
+   "start": 11,
+   "end": 13.83
+  },
+  {
+   "id": "n4",
+   "speaker": "narrator",
+   "scene": "pack",
+   "text": "Pack it down tight, and butter the griddle.",
+   "at": 14.07,
+   "on": 0.06,
+   "off": 2.08,
+   "start": 14.13,
+   "end": 16.15
+  },
+  {
+   "id": "n5",
+   "speaker": "narrator",
+   "scene": "flip",
+   "text": "Now flip the whole thing, cheese side down!",
+   "at": 16.39,
+   "on": 0.06,
+   "off": 2.72,
+   "start": 16.45,
+   "end": 19.11
+  },
+  {
+   "id": "m1",
+   "speaker": "mira",
+   "scene": "flip",
+   "text": "Wait... upside down?!",
+   "at": 19.41,
+   "on": 0.05,
+   "off": 1.68,
+   "start": 19.46,
+   "end": 21.09
+  },
+  {
+   "id": "n6",
+   "speaker": "narrator",
+   "scene": "reveal",
+   "text": "Trust me. Once the cheese is golden brown, turn it over, and toast the back lightly.",
+   "at": 21.36,
+   "on": 0.08,
+   "off": 4.64,
+   "start": 21.44,
+   "end": 26
+  },
+  {
+   "id": "n7",
+   "speaker": "narrator",
+   "scene": "dip",
+   "text": "Then dip it in ketchup, for the perfect crispy grilled cheese hot dog!",
+   "at": 26.3,
+   "on": 0,
+   "off": 4.24,
+   "start": 26.3,
+   "end": 30.54
+  },
+  {
+   "id": "m2",
+   "speaker": "mira",
+   "scene": "end",
+   "text": "Mmm! Listen to that crunch!",
+   "at": 31.19,
+   "on": 0.1,
+   "off": 2.64,
+   "start": 31.29,
+   "end": 33.83
+  },
+  {
+   "id": "n8",
+   "speaker": "narrator",
+   "scene": "end",
+   "text": "Would you try it?",
+   "at": 34.11,
+   "on": 0.02,
+   "off": 1.6,
+   "start": 34.13,
+   "end": 35.71
+  }
+ ],
+ "scenes": [
+  {
+   "id": "hook",
+   "startFrame": 0,
+   "endFrame": 137
+  },
+  {
+   "id": "score",
+   "startFrame": 137,
+   "endFrame": 240
+  },
+  {
+   "id": "grate",
+   "startFrame": 240,
+   "endFrame": 321
+  },
+  {
+   "id": "add",
+   "startFrame": 321,
+   "endFrame": 415
+  },
+  {
+   "id": "pack",
+   "startFrame": 415,
+   "endFrame": 484
+  },
+  {
+   "id": "flip",
+   "startFrame": 484,
+   "endFrame": 634
+  },
+  {
+   "id": "reveal",
+   "startFrame": 634,
+   "endFrame": 780
+  },
+  {
+   "id": "dip",
+   "startFrame": 780,
+   "endFrame": 930
+  },
+  {
+   "id": "end",
+   "startFrame": 930,
+   "endFrame": 1119
+  }
+ ],
+ "events": {
+  "hook": {
+   "t": 0.252,
+   "contact": 8
+  },
+  "crispy": {
+   "t": 3.271,
+   "contact": 98,
+   "sfx": "crunchHook"
+  },
+  "score1": {
+   "t": 5.1,
+   "contact": 153,
+   "sfx": "knife"
+  },
+  "score2": {
+   "t": 6.27,
+   "contact": 188,
+   "sfx": "knife"
+  },
+  "throw": {
+   "t": 6.95,
+   "contact": 209
+  },
+  "griddle1": {
+   "t": 7.473,
+   "contact": 224,
+   "sfx": "sizzleHit"
+  },
+  "grate": {
+   "t": 8.392,
+   "contact": 252,
+   "sfx": "grater"
+  },
+  "bun": {
+   "t": 10.21,
+   "contact": 306,
+   "sfx": "sprinkle"
+  },
+  "add": {
+   "t": 11.44,
+   "contact": 343
+  },
+  "plop": {
+   "t": 11.87,
+   "contact": 356,
+   "sfx": "plop"
+  },
+  "layer": {
+   "t": 12.94,
+   "contact": 388,
+   "sfx": "grater"
+  },
+  "cheese2": {
+   "t": 13.299,
+   "contact": 399,
+   "sfx": "sprinkle"
+  },
+  "pack": {
+   "t": 14.164,
+   "contact": 425
+  },
+  "tight": {
+   "t": 14.557,
+   "contact": 437,
+   "sfx": "squish"
+  },
+  "butter": {
+   "t": 15.336,
+   "contact": 460,
+   "sfx": "butterMelt"
+  },
+  "flip": {
+   "t": 16.564,
+   "contact": 497,
+   "sfx": "flipWhoosh"
+  },
+  "down": {
+   "t": 18.458,
+   "contact": 554,
+   "sfx": "sizzleBig"
+  },
+  "wait": {
+   "t": 19.687,
+   "contact": 591
+  },
+  "drop": {
+   "t": 19.437,
+   "contact": 583
+  },
+  "trust": {
+   "t": 21.627,
+   "contact": 649
+  },
+  "golden": {
+   "t": 22.926,
+   "contact": 688
+  },
+  "turn": {
+   "t": 23.758,
+   "contact": 713,
+   "sfx": "spatula"
+  },
+  "reveal": {
+   "t": 24.114,
+   "contact": 723,
+   "sfx": "boom"
+  },
+  "toast": {
+   "t": 24.657,
+   "contact": 740,
+   "sfx": "sizzleSoft"
+  },
+  "dip": {
+   "t": 26.57,
+   "contact": 797
+  },
+  "ketchup": {
+   "t": 27.01,
+   "contact": 810,
+   "sfx": "squelch"
+  },
+  "perfect": {
+   "t": 27.84,
+   "contact": 835,
+   "sfx": "ding"
+  },
+  "bite": {
+   "t": 30.72,
+   "contact": 922,
+   "sfx": "biteCrunch"
+  },
+  "mmm": {
+   "t": 31.417,
+   "contact": 943
+  },
+  "cta": {
+   "t": 34.317,
+   "contact": 1030
+  }
+ },
+ "pages": [
+  {
+   "text": "A grilled cheese and a hot dog",
+   "speaker": "narrator",
+   "start": 0.192,
+   "end": 2.573,
+   "em": [
+    "cheese",
+    "dog"
+   ]
+  },
+  {
+   "text": "in one crispy bite!",
+   "speaker": "narrator",
+   "start": 2.573,
+   "end": 5.09,
+   "em": [
+    "crispy"
+   ]
+  },
+  {
+   "text": "Score the hot dog on both sides,",
+   "speaker": "narrator",
+   "start": 5.09,
+   "end": 6.772,
+   "em": [
+    "score"
+   ]
+  },
+  {
+   "text": "then throw it on the griddle.",
+   "speaker": "narrator",
+   "start": 6.772,
+   "end": 8.382,
+   "em": [
+    "griddle"
+   ]
+  },
+  {
+   "text": "Grate cheese right into a hot dog bun.",
+   "speaker": "narrator",
+   "start": 8.382,
+   "end": 11.159,
+   "em": [
+    "grate"
+   ]
+  },
+  {
+   "text": "Next, add the hot dog,",
+   "speaker": "narrator",
+   "start": 11.159,
+   "end": 12.39,
+   "em": [
+    "hot",
+    "dog"
+   ]
+  },
+  {
+   "text": "and another layer of cheese.",
+   "speaker": "narrator",
+   "start": 12.39,
+   "end": 14.144,
+   "em": [
+    "cheese"
+   ]
+  },
+  {
+   "text": "Pack it down tight, and butter the griddle.",
+   "speaker": "narrator",
+   "start": 14.144,
+   "end": 16.466,
+   "em": [
+    "tight",
+    "butter"
+   ]
+  },
+  {
+   "text": "Now flip the whole thing,",
+   "speaker": "narrator",
+   "start": 16.466,
+   "end": 17.736,
+   "em": [
+    "flip"
+   ]
+  },
+  {
+   "text": "cheese side down!",
+   "speaker": "narrator",
+   "start": 17.736,
+   "end": 19.627,
+   "em": [
+    "down"
+   ]
+  },
+  {
+   "text": "Wait... upside down?!",
+   "speaker": "mira",
+   "start": 19.627,
+   "end": 21.567,
+   "em": [
+    "upside"
+   ]
+  },
+  {
+   "text": "Trust me. Once the cheese is golden brown,",
+   "speaker": "narrator",
+   "start": 21.567,
+   "end": 23.748,
+   "em": [
+    "golden"
+   ]
+  },
+  {
+   "text": "turn it over, and toast the back lightly.",
+   "speaker": "narrator",
+   "start": 23.748,
+   "end": 26.454,
+   "em": [
+    "over"
+   ]
+  },
+  {
+   "text": "Then dip it in ketchup,",
+   "speaker": "narrator",
+   "start": 26.454,
+   "end": 27.54,
+   "em": [
+    "ketchup"
+   ]
+  },
+  {
+   "text": "for the perfect crispy grilled cheese hot dog!",
+   "speaker": "narrator",
+   "start": 27.54,
+   "end": 31.24,
+   "em": [
+    "crispy"
+   ]
+  },
+  {
+   "text": "Mmm! Listen to that crunch!",
+   "speaker": "mira",
+   "start": 31.357,
+   "end": 34.257,
+   "em": [
+    "crunch"
+   ]
+  },
+  {
+   "text": "Would you try it?",
+   "speaker": "narrator",
+   "start": 34.257,
+   "end": 36.41,
+   "em": [
+    "try"
+   ]
+  }
+ ],
+ "words": [
+  {
+   "text": "A",
+   "n": "a",
+   "start": 0.252,
+   "end": 0.26,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "grilled",
+   "n": "grilled",
+   "start": 0.32,
+   "end": 0.74,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "cheese",
+   "n": "cheese",
+   "start": 0.797,
+   "end": 1.14,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "and",
+   "n": "and",
+   "start": 1.24,
+   "end": 1.54,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "a",
+   "n": "a",
+   "start": 1.62,
+   "end": 1.7,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "hot",
+   "n": "hot",
+   "start": 1.76,
+   "end": 1.94,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "dog,",
+   "n": "dog",
+   "start": 2.06,
+   "end": 2.58,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "in",
+   "n": "in",
+   "start": 2.633,
+   "end": 2.74,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "one",
+   "n": "one",
+   "start": 2.86,
+   "end": 3.22,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "crispy",
+   "n": "crispy",
+   "start": 3.311,
+   "end": 3.86,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "bite!",
+   "n": "bite",
+   "start": 3.972,
+   "end": 4.58,
+   "line": "n0",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Score",
+   "n": "score",
+   "start": 5.15,
+   "end": 5.2,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 5.22,
+   "end": 5.28,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "hot",
+   "n": "hot",
+   "start": 5.32,
+   "end": 5.44,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "dog",
+   "n": "dog",
+   "start": 5.52,
+   "end": 5.76,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "on",
+   "n": "on",
+   "start": 5.813,
+   "end": 5.92,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "both",
+   "n": "both",
+   "start": 5.984,
+   "end": 6.24,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "sides,",
+   "n": "sides",
+   "start": 6.32,
+   "end": 6.8,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "then",
+   "n": "then",
+   "start": 6.832,
+   "end": 6.96,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "throw",
+   "n": "throw",
+   "start": 7,
+   "end": 7.2,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "it",
+   "n": "it",
+   "start": 7.227,
+   "end": 7.28,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "on",
+   "n": "on",
+   "start": 7.333,
+   "end": 7.44,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 7.46,
+   "end": 7.52,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "griddle.",
+   "n": "griddle",
+   "start": 7.573,
+   "end": 8,
+   "line": "n1",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Grate",
+   "n": "grate",
+   "start": 8.442,
+   "end": 8.62,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "cheese",
+   "n": "cheese",
+   "start": 8.689,
+   "end": 9.1,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "right",
+   "n": "right",
+   "start": 9.14,
+   "end": 9.34,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "into",
+   "n": "into",
+   "start": 9.388,
+   "end": 9.58,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "a",
+   "n": "a",
+   "start": 9.62,
+   "end": 9.66,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "hot",
+   "n": "hot",
+   "start": 9.7,
+   "end": 9.82,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "dog",
+   "n": "dog",
+   "start": 9.9,
+   "end": 10.14,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "bun.",
+   "n": "bun",
+   "start": 10.26,
+   "end": 10.7,
+   "line": "n2",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Next,",
+   "n": "next",
+   "start": 11.219,
+   "end": 11.43,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "add",
+   "n": "add",
+   "start": 11.47,
+   "end": 11.59,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 11.61,
+   "end": 11.67,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "hot",
+   "n": "hot",
+   "start": 11.71,
+   "end": 11.83,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "dog,",
+   "n": "dog",
+   "start": 11.93,
+   "end": 12.39,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "and",
+   "n": "and",
+   "start": 12.45,
+   "end": 12.63,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "another",
+   "n": "another",
+   "start": 12.67,
+   "end": 12.95,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "layer",
+   "n": "layer",
+   "start": 12.99,
+   "end": 13.19,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "of",
+   "n": "of",
+   "start": 13.217,
+   "end": 13.27,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "cheese.",
+   "n": "cheese",
+   "start": 13.339,
+   "end": 13.83,
+   "line": "n3",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Pack",
+   "n": "pack",
+   "start": 14.204,
+   "end": 14.23,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "it",
+   "n": "it",
+   "start": 14.257,
+   "end": 14.31,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "down",
+   "n": "down",
+   "start": 14.358,
+   "end": 14.55,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "tight,",
+   "n": "tight",
+   "start": 14.617,
+   "end": 15.03,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "and",
+   "n": "and",
+   "start": 15.11,
+   "end": 15.35,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "butter",
+   "n": "butter",
+   "start": 15.396,
+   "end": 15.67,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 15.69,
+   "end": 15.75,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "griddle.",
+   "n": "griddle",
+   "start": 15.803,
+   "end": 16.15,
+   "line": "n4",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Now",
+   "n": "now",
+   "start": 16.526,
+   "end": 16.55,
+   "line": "n5",
+   "speaker": "narrator"
+  },
+  {
+   "text": "flip",
+   "n": "flip",
+   "start": 16.614,
+   "end": 16.87,
+   "line": "n5",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 16.89,
+   "end": 16.95,
+   "line": "n5",
+   "speaker": "narrator"
+  },
+  {
+   "text": "whole",
+   "n": "whole",
+   "start": 16.99,
+   "end": 17.19,
+   "line": "n5",
+   "speaker": "narrator"
+  },
+  {
+   "text": "thing,",
+   "n": "thing",
+   "start": 17.257,
+   "end": 17.75,
+   "line": "n5",
+   "speaker": "narrator"
+  },
+  {
+   "text": "cheese",
+   "n": "cheese",
+   "start": 17.796,
+   "end": 18.07,
+   "line": "n5",
+   "speaker": "narrator"
+  },
+  {
+   "text": "side",
+   "n": "side",
+   "start": 18.134,
+   "end": 18.39,
+   "line": "n5",
+   "speaker": "narrator"
+  },
+  {
+   "text": "down!",
+   "n": "down",
+   "start": 18.518,
+   "end": 19.11,
+   "line": "n5",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Wait...",
+   "n": "wait",
+   "start": 19.687,
+   "end": 19.97,
+   "line": "m1",
+   "speaker": "mira"
+  },
+  {
+   "text": "upside",
+   "n": "upside",
+   "start": 20.039,
+   "end": 20.45,
+   "line": "m1",
+   "speaker": "mira"
+  },
+  {
+   "text": "down?!",
+   "n": "down",
+   "start": 20.562,
+   "end": 21.09,
+   "line": "m1",
+   "speaker": "mira"
+  },
+  {
+   "text": "Trust",
+   "n": "trust",
+   "start": 21.627,
+   "end": 21.68,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "me.",
+   "n": "me",
+   "start": 21.733,
+   "end": 21.92,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Once",
+   "n": "once",
+   "start": 22.016,
+   "end": 22.4,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 22.42,
+   "end": 22.48,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "cheese",
+   "n": "cheese",
+   "start": 22.526,
+   "end": 22.8,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "is",
+   "n": "is",
+   "start": 22.827,
+   "end": 22.88,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "golden",
+   "n": "golden",
+   "start": 22.926,
+   "end": 23.2,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "brown,",
+   "n": "brown",
+   "start": 23.267,
+   "end": 23.76,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "turn",
+   "n": "turn",
+   "start": 23.808,
+   "end": 24,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "it",
+   "n": "it",
+   "start": 24.027,
+   "end": 24.08,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "over,",
+   "n": "over",
+   "start": 24.144,
+   "end": 24.48,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "and",
+   "n": "and",
+   "start": 24.52,
+   "end": 24.64,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "toast",
+   "n": "toast",
+   "start": 24.707,
+   "end": 25.04,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 25.06,
+   "end": 25.12,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "back",
+   "n": "back",
+   "start": 25.184,
+   "end": 25.44,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "lightly.",
+   "n": "lightly",
+   "start": 25.5,
+   "end": 26,
+   "line": "n6",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Then",
+   "n": "then",
+   "start": 26.514,
+   "end": 26.54,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "dip",
+   "n": "dip",
+   "start": 26.6,
+   "end": 26.78,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "it",
+   "n": "it",
+   "start": 26.807,
+   "end": 26.86,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "in",
+   "n": "in",
+   "start": 26.887,
+   "end": 26.94,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "ketchup,",
+   "n": "ketchup",
+   "start": 27.06,
+   "end": 27.58,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "for",
+   "n": "for",
+   "start": 27.6,
+   "end": 27.66,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "the",
+   "n": "the",
+   "start": 27.7,
+   "end": 27.82,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "perfect",
+   "n": "perfect",
+   "start": 27.87,
+   "end": 28.22,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "crispy",
+   "n": "crispy",
+   "start": 28.311,
+   "end": 28.86,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "grilled",
+   "n": "grilled",
+   "start": 28.91,
+   "end": 29.26,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "cheese",
+   "n": "cheese",
+   "start": 29.329,
+   "end": 29.74,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "hot",
+   "n": "hot",
+   "start": 29.8,
+   "end": 29.98,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "dog!",
+   "n": "dog",
+   "start": 30.1,
+   "end": 30.54,
+   "line": "n7",
+   "speaker": "narrator"
+  },
+  {
+   "text": "Mmm!",
+   "n": "mmm",
+   "start": 31.417,
+   "end": 31.91,
+   "line": "m2",
+   "speaker": "mira"
+  },
+  {
+   "text": "Listen",
+   "n": "listen",
+   "start": 32.024,
+   "end": 32.71,
+   "line": "m2",
+   "speaker": "mira"
+  },
+  {
+   "text": "to",
+   "n": "to",
+   "start": 32.737,
+   "end": 32.79,
+   "line": "m2",
+   "speaker": "mira"
+  },
+  {
+   "text": "that",
+   "n": "that",
+   "start": 32.838,
+   "end": 33.03,
+   "line": "m2",
+   "speaker": "mira"
+  },
+  {
+   "text": "crunch!",
+   "n": "crunch",
+   "start": 33.121,
+   "end": 33.83,
+   "line": "m2",
+   "speaker": "mira"
+  },
+  {
+   "text": "Would",
+   "n": "would",
+   "start": 34.317,
+   "end": 34.35,
+   "line": "n8",
+   "speaker": "narrator"
+  },
+  {
+   "text": "you",
+   "n": "you",
+   "start": 34.37,
+   "end": 34.43,
+   "line": "n8",
+   "speaker": "narrator"
+  },
+  {
+   "text": "try",
+   "n": "try",
+   "start": 34.49,
+   "end": 34.67,
+   "line": "n8",
+   "speaker": "narrator"
+  },
+  {
+   "text": "it?",
+   "n": "it",
+   "start": 34.75,
+   "end": 35.71,
+   "line": "n8",
+   "speaker": "narrator"
+  }
+ ]
+}
