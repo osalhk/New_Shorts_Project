@@ -6,6 +6,7 @@ import { clamp } from "../lib/anim";
 import { CharState, hipHeight, LEG } from "../lib/rig";
 import type { CharacterId, PropName, Vec3 } from "../lib/types";
 import { Prop } from "./Props";
+import { ToyHand } from "../huhly/ToyHand";
 
 export type Look = {
   skin: string;
@@ -247,10 +248,18 @@ type Props = {
   hideHands?: { L?: boolean; R?: boolean };
   /** IK arms as one continuous tapered limb: rounded shoulder, elbow and wrist joints + cuff (no box seams) */
   smoothArms?: boolean;
+  /** 10 v2: world ground points of the left/right foot → legs solved by two-bone IK (planted feet, real steps) */
+  feet?: { L: Vec3; R: Vec3 };
+  /** frame (finger life on the FK hands) */
+  t?: number;
 };
 /** pole: optional torso-local elbow pole (09: "elbow moves out" tell); default back/down */
 export type Reach = { a: Vec3 | null; b: Vec3 | null; u: number; pole?: Vec3 };
 const DOWN = new THREE.Vector3(0, -1, 0);
+/** darken a hex colour (k = 0..1 of the original brightness) */
+export const shade = (hex: string, k: number) => "#" + new THREE.Color(hex).multiplyScalar(k).getHexString();
+/** hands get more top light than the face: tone them toward skinShade so they read as the same skin */
+export const handSkin = (look: Look) => "#" + new THREE.Color(look.skin).lerp(new THREE.Color(look.skinShade), 0.4).getHexString();
 /** box segment hanging from `a` to `b` (arm parts in IK mode) */
 /** tapered limb from a (radius r0) to b (radius r1) with ball joints at both ends → continuous, seamless */
 const Limb: React.FC<{ a: Vec3; b: Vec3; r0: number; r1: number; c: string }> = ({ a, b, r0, r1, c }) => {
@@ -356,7 +365,7 @@ const Hat: React.FC<{ look: Look }> = ({ look }) => {
   );
 };
 
-export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, propOverride, propHeat = 0, mouthLevel, mouthSeed = 0, reach, dress, hideHands, smoothArms }) => {
+export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, propOverride, propHeat = 0, mouthLevel, mouthSeed = 0, reach, dress, hideHands, smoothArms, feet, t = 0 }) => {
   const look = LOOKS[id];
   const { pose, expr } = state;
   const hipY = hipHeight(pose) - expr.recoil * 0.05;
@@ -420,6 +429,45 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
 
   /* ---- limbs ---------------------------------------------------- */
   const shrug = expr.shrug * 0.05;
+  /** one sleeve from shoulder to wrist (ball joints, no seams), a shirt cuff band at the wrist, and the toy hand */
+  const SmoothArm: React.FC<{ S: Vec3; E: Vec3; W: Vec3; side: 1 | -1; hand: { F: Vec3; B: Vec3; pose: React.ComponentProps<typeof ToyHand>["pose"] } | null }> = ({ S, E, W, side, hand }) => {
+    const Wv = new THREE.Vector3(...W);
+    const fe = Wv.clone().sub(new THREE.Vector3(...E)).normalize();
+    const cuffA = Wv.clone().addScaledVector(fe, -0.05);
+    const cuffB = Wv.clone().addScaledVector(fe, -0.004);
+    const qc = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), fe);
+    let handEl: React.ReactNode = null;
+    if (hand) {
+      const z = new THREE.Vector3(...hand.F).normalize().negate();
+      const y = new THREE.Vector3(...hand.B).addScaledVector(z, -new THREE.Vector3(...hand.B).dot(z)).normalize();
+      const x = y.clone().cross(z).normalize();
+      const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+      const o = Wv.clone().sub(new THREE.Vector3(0, 0, 0.85 * 0.14).applyQuaternion(q));
+      handEl = (
+        <group position={o} quaternion={q} scale={0.14}>
+          <group scale={[side === 1 ? -1 : 1, 1, 1]}>
+            <ToyHand pose={hand.pose} skin={handSkin(look)} />
+          </group>
+        </group>
+      );
+    }
+    return (
+      <group>
+        <Limb a={S} b={E} r0={0.088} r1={0.07} c={look.shirt} />
+        <Limb a={E} b={cuffA.toArray() as Vec3} r0={0.07} r1={0.06} c={look.shirt} />
+        {/* sleeve end: a slightly fuller hem in the sleeve colour, with a shadowed opening the wrist comes out of */}
+        <mesh position={cuffA.clone().lerp(cuffB, 0.5)} quaternion={qc} castShadow receiveShadow>
+          <cylinderGeometry args={[0.063, 0.061, cuffA.distanceTo(cuffB), 24]} />
+          <meshStandardMaterial color={look.shirt} roughness={0.8} />
+        </mesh>
+        <mesh position={cuffB.clone().addScaledVector(fe, 0.001)} quaternion={qc}>
+          <cylinderGeometry args={[0.054, 0.054, 0.002, 24]} />
+          <meshStandardMaterial color={shade(look.shirt, 0.45)} roughness={1} />
+        </mesh>
+        {handEl}
+      </group>
+    );
+  };
   const Arm: React.FC<{ side: 1 | -1 }> = ({ side }) => {
     const shX = side === 1 ? pose.lShX : pose.rShX;
     const shZ = side === 1 ? pose.lShZ : pose.rShZ;
@@ -440,19 +488,7 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
       const A = tl(rc.a), B = tl(rc.b);
       const T: Vec3 = [A[0] + (B[0] - A[0]) * rc.u, A[1] + (B[1] - A[1]) * rc.u, A[2] + (B[2] - A[2]) * rc.u];
       const k = ik2(S, T, 0.33, 0.34, rc.pole ?? [side * 0.4, -0.5, -1]);
-      if (smoothArms) {
-        // cuff: a short ring just behind the wrist, along the forearm
-        const fe = new THREE.Vector3(...k.t).sub(new THREE.Vector3(...k.e)).normalize();
-        const cuffA: Vec3 = [k.t[0] - fe.x * 0.07, k.t[1] - fe.y * 0.07, k.t[2] - fe.z * 0.07];
-        const cuffB: Vec3 = [k.t[0] - fe.x * 0.015, k.t[1] - fe.y * 0.015, k.t[2] - fe.z * 0.015];
-        return (
-          <group>
-            <Limb a={S} b={k.e} r0={0.088} r1={0.07} c={look.shirt} />
-            <Limb a={k.e} b={cuffA} r0={0.07} r1={0.06} c={look.shirt} />
-            <Limb a={cuffA} b={cuffB} r0={0.064} r1={0.062} c={look.inner ?? look.trim ?? look.shirt} />
-          </group>
-        );
-      }
+      if (smoothArms) return <SmoothArm S={S} E={k.e} W={k.t} side={side} hand={null} />;
       return (
         <group>
           <Seg a={S} b={k.e} w={0.16} c={look.shirt} />
@@ -467,6 +503,26 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
           </Seg>
         </group>
       );
+    }
+    if (smoothArms) {
+      // FK arm with the same joints as the box arm, drawn as one sleeve + a toy hand hanging naturally
+      const S: Vec3 = [0.37 * side, 0.6 + shrug, 0];
+      const qS = new THREE.Quaternion().setFromEuler(new THREE.Euler(shX, 0, shZ * side));
+      const Ev = new THREE.Vector3(...S).add(new THREE.Vector3(0, -0.33, 0).applyQuaternion(qS));
+      const qE = qS.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-el, 0, 0)));
+      const Wv = Ev.clone().add(new THREE.Vector3(0, -0.33, 0).applyQuaternion(qE));
+      const fore = new THREE.Vector3(0, -1, 0).applyQuaternion(qE);
+      // back of hand faces out (palm to the thigh); supinate toward palm-up; relaxed wrist flexes 0.18 rad toward the palm
+      const up = clamp(pose.palmUp ?? 0);
+      const out = new THREE.Vector3(side, 0, 0).applyQuaternion(qE).lerp(new THREE.Vector3(0, 0, -1).applyQuaternion(qE), up).normalize();
+      const flex = 0.2 + 0.06 * Math.sin(t * 0.045 + side);
+      const F = fore.clone().multiplyScalar(Math.cos(flex)).addScaledVector(out, -Math.sin(flex)).normalize();
+      const live = 0.035 * Math.sin(t * 0.07 + side * 1.3);
+      const hp = {
+        index: 0.22 + live - up * 0.1, middle: 0.3 + live * 1.2 - up * 0.1, ring: 0.37 + live * 1.3 - up * 0.1, pinky: 0.44 + live * 1.4 - up * 0.1,
+        thumb: 0.32, thumbLift: 0.02 - up * 0.12, spread: up * 0.03, vee: 0,
+      };
+      return <SmoothArm S={S} E={Ev.toArray() as Vec3} W={Wv.toArray() as Vec3} side={side} hand={{ F: F.toArray() as Vec3, B: out.toArray() as Vec3, pose: hp }} />;
     }
     return (
       <group position={[0.37 * side, 0.6 + shrug, 0]} rotation={[shX, 0, shZ * side]}>
@@ -485,6 +541,34 @@ export const Character: React.FC<Props> = ({ id, state, cameraPos, scale = 1, pr
   };
 
   const Leg: React.FC<{ side: 1 | -1 }> = ({ side }) => {
+    const ft = side === 1 ? feet?.L : feet?.R;
+    if (ft) {
+      // planted foot (world ground point) → hip-local ankle target; knee pole forward, slightly out (toes out)
+      const r = toLocal(ft, state.pos, state.face);
+      const H: Vec3 = [0.15 * side, 0, 0];
+      const A: Vec3 = [r[0] / scale, r[1] / scale - hipY + LEG.foot, r[2] / scale];
+      const kq = ik2(H, A, LEG.thigh, LEG.shin, [0.12 * side, 0, 1]);
+      const toe = new THREE.Vector3(0.1 * side, 0, 1).normalize();
+      const th = new THREE.Vector3(...kq.e).sub(new THREE.Vector3(...H)).normalize();
+      const sh = new THREE.Vector3(...kq.t).sub(new THREE.Vector3(...kq.e)).normalize();
+      const ax = new THREE.Vector3().crossVectors(th, sh);
+      if (ax.lengthSq() < 1e-6 || ax.x * 1 < 0 && ax.lengthSq() < 1e-4) ax.set(1, 0, 0);
+      const kneeQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), ax.normalize());
+      return (
+        <group>
+          <Seg a={H} b={kq.e} w={0.21} c={look.pants} />
+          {/* knee hinge: a rounded cylinder across the leg fills the bend (no notch between the boxes) */}
+          <mesh position={kq.e} quaternion={kneeQ} castShadow receiveShadow>
+            <cylinderGeometry args={[0.1, 0.1, 0.19, 20]} />
+            <Mat c={look.pants} />
+          </mesh>
+          <Seg a={kq.e} b={kq.t} w={0.19} c={look.pants} />
+          <group position={kq.t} rotation={[0, Math.atan2(toe.x, toe.z), 0]}>
+            <Box s={[0.2, LEG.foot, 0.32]} p={[0, -LEG.foot / 2, 0.06]} c={look.shoes} round={0.035} />
+          </group>
+        </group>
+      );
+    }
     const hx = side === 1 ? pose.lHipX : pose.rHipX;
     const kn = side === 1 ? pose.lKnee : pose.rKnee;
     // keep the foot roughly flat on the ground

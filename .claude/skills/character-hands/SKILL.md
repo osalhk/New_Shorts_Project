@@ -63,6 +63,13 @@ Reference: `05-voxel-shirt-fold/src/episodes/shirt/{cloth.ts,body.ts}`, `scripts
 - **Uncrossing arms:** the top arm's elbow goes up, the held line tilts with that end high, and the body leans in. Grid-search staging parameters against the collision score.
 - **Gate every render on** `check-collisions.ts` (strict: held cloth may press ≤ 7 mm only within 3 cm of the grip — the user rejected loosening this) and `check-motion.ts` (no wrist pops > 3 cm and > 2.5× the neighbouring frames).
 
+## Whole-body consistency (10 v2, user: "body parts … disjoint")
+- Never mix arm styles on one cast: IK and FK arms both render `SmoothArm` (sleeve, hem, toy hand). FK hands hang palm-to-thigh, wrist flexed ~0.2 rad, curl graded index→pinky; `palmUp` for shrugs.
+- No sphere cuffs: an oval skin wrist from the palm heel into a sleeve-coloured hem with a dark inner disc.
+- Hand material = the face material (matte standard), colour toned 40 % toward skinShade.
+- Legs: IK to planted feet from `gait.ts` (lead/trail steps, pelvis dip, weight shift); offsets live in `CharState.pos`. Check with a floor-level side camera (`HotdogWide`).
+- Reference: `10-grilled-cheese-hotdog/src/huhly/ToyHand.tsx`, `src/three/Character.tsx`, `src/episodes/hotdog/gait.ts`.
+
 ## Toy-block hands and faces (05, user-approved style)
 - Square blocks with soft bevels, not raw voxels and not round: `RoundedBoxGeometry` r ≈ 10–14 % of the smallest side (≤ 1.4 cm). Chunky fingers close together, a thick palm, smooth painted/matte surfaces, head ~1.3×.
 - **Visual boxes stay inside the collision boxes**, so `check-collisions.ts` stays valid after restyling.

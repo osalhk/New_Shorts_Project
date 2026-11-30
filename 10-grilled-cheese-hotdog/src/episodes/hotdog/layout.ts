@@ -329,7 +329,7 @@ export const MOUTH_AT: Vec3 = [NIKO_POS[0] + STEP.dx, (0.91 + 0.89) * SCALE.cast
 export const SAND = { len: BUN.len, h: BUN.h + 0.035 };
 /** pinch point sits this far above an object's centre (fingers on its top, not through the plate) */
 export const PINCH_UP = 0.038;
-export const BUTTER_PINCH = 0.058;
+export const BUTTER_PINCH = 0.061;
 export const nikoKeys = (): HandKey[] => {
   const K: HandKey[] = [];
   const dogTop = BT + DOG.r * 2;

@@ -1,6 +1,6 @@
 # 10-grilled-cheese-hotdog — The crispy grilled-cheese hot dog hack
 
-**Status:** final v1 rendered — `out/grilled-cheese-hotdog.mp4` + `out/grilled-cheese-hotdog.srt` + cover `out/hotdog-cover.jpg` (audio "A", blocking "A")
+**Status:** v2 rendered for review — `out/grilled-cheese-hotdog-v2.mp4` (human-like limbs: toy hands that grow out of the sleeves on every arm, planted-feet legs with real steps + weight shift, torso follows the hand). v1 final: `out/grilled-cheese-hotdog.mp4` + `.srt` + cover (audio "A", blocking "A").
 **Spec:** 1080×1920, 30 fps, 1119 frames (37.3 s). Voices: narrator Liam, Mira = Sarah (ElevenLabs v3, per-line takes, STT word-perfect).
 Re-creation of the user's reference (`reference/`, gitignored) with our cartoon cast — see `docs/reference-analysis.md`, `docs/plan.md` (incl. SEO pack).
 
@@ -17,6 +17,7 @@ npm install && npx remotion studio
 |----|------|
 | `Hotdog` | the short (with mix) |
 | `HotdogDebug` | same, silent (stills) |
+| `HotdogWide` | dev: floor-level side camera to check legs/steps |
 | `HotdogCover` | 1-frame YouTube cover (golden crust reveal + "CHEESE SIDE DOWN?!") |
 
 ## Regenerating audio

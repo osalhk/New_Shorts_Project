@@ -33,6 +33,8 @@ export type PoseParams = {
   seat: number;
   /** legs swung outward (radians): straddling a horse */
   hipSpread?: number;
+  /** 10 v2: forearm supination for FK hands (0 = palm toward the thigh, 1 = palm up, e.g. a shrug) */
+  palmUp?: number;
 };
 
 const P0: PoseParams = {
@@ -93,7 +95,7 @@ export const POSES: Record<PoseName, PoseParams> = {
   crouch: { ...P0, lean: 0.42, headPitch: -0.3, lHipX: -1.0, lKnee: 1.7, rHipX: -0.95, rKnee: 1.65, lShX: 0.75, lShZ: 0.2, lEl: 0.3, rShX: 0.75, rShZ: 0.2, rEl: 0.3 },
   airborne: { ...P0, lean: -0.05, headPitch: -0.15, lHipX: -0.35, lKnee: 0.7, rHipX: 0.05, rKnee: 0.45, lShX: -0.35, lShZ: 2.45, lEl: 0.35, rShX: -0.35, rShZ: 2.45, rEl: 0.35 },
   land: { ...P0, lean: 0.25, headPitch: -0.1, lHipX: -0.75, lKnee: 1.25, rHipX: -0.7, rKnee: 1.2, lShX: -0.3, lShZ: 0.55, lEl: 0.4, rShX: -0.3, rShZ: 0.55, rEl: 0.4 },
-  shrug: { ...P0, headRoll: 0.12, lShX: -0.25, lShZ: 0.45, lEl: 1.7, rShX: -0.25, rShZ: 0.45, rEl: 1.7 },
+  shrug: { ...P0, headRoll: 0.12, lShX: -0.25, lShZ: 0.45, lEl: 1.7, rShX: -0.25, rShZ: 0.45, rEl: 1.7, palmUp: 1 },
   pinch: { ...P0, lean: 0.05, rShX: -1.0, rShZ: 0.05, rEl: 1.0, headPitch: 0.05 },
   palms: { ...P0, lean: 0.05, lShX: -1.05, lShZ: -0.35, lEl: 0.75, rShX: -1.05, rShZ: -0.35, rEl: 0.75 },
   present: { ...P0, twist: -0.15, rShX: -0.8, rShZ: 0.55, rEl: 0.45, lEl: 0.3 },
@@ -369,7 +371,7 @@ export const sampleCharacter = (
   const walkPhase = (dist / stride) * Math.PI * 2;
 
   let pose = discreteBlend(keys, "pose", frame, POSES, blendPose, "idle");
-  if (walkWeight > 0) {
+  if (walkWeight > 0 && !track.plantedFeet) {
     const s = Math.sin(walkPhase);
     const c = Math.cos(walkPhase);
     const walk: PoseParams = {

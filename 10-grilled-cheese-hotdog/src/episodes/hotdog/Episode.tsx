@@ -7,13 +7,14 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import * as THREE from "three";
 import { clamp, easeInOut, easeOutBack } from "../../lib/anim";
-import { MacroHand } from "../../huhly/MacroHand";
+import { ToyHand } from "../../huhly/ToyHand";
+import { handSkin, LOOKS } from "../../three/Character";
 import { fontFamily } from "../../overlay/fonts";
 import { Character } from "../../three/Character";
 import { Stage } from "../../three/Stage";
 import {
   butterAt, camAt, cheeseAt, crustAt, dogAt, FPS, FRAMES, graterAt, handAt, ketchupAt, knifeAt, pressAt, sandAt, scoresAt,
-  searAt, skirtAt, spatAt, stateAt, steamAt, bittenAt, type SolvedHand,
+  searAt, skirtAt, spatAt, stateAt, steamAt, bittenAt, feetAt, type SolvedHand,
 } from "./build";
 import { Bowl, Butter, FallingShreds, Grater, HotDog, Knife, Plate, Sandwich, Spatula, Steam } from "./Food";
 import { Kitchen } from "./Kitchen";
@@ -30,7 +31,7 @@ const Hand: React.FC<{ h: SolvedHand }> = ({ h }) => {
   const q = handQuat(h.F, h.B);
   return (
     <group position={originFromWrist(h.W, q, hk)} quaternion={q} scale={hk}>
-      <MacroHand pose={h.pose} who="castNiko" sleeve={false} />
+      <ToyHand pose={h.pose} skin={handSkin(LOOKS.castNiko)} />
     </group>
   );
 };
@@ -76,10 +77,10 @@ const StepChip: React.FC<{ g: number }> = ({ g }) => {
 };
 
 /* ---------------- the short ---------------- */
-export const GrilledCheeseHotDog: React.FC<{ withAudio: boolean; frame?: number; captions?: boolean }> = ({ withAudio, frame, captions = true }) => {
+export const GrilledCheeseHotDog: React.FC<{ withAudio: boolean; frame?: number; captions?: boolean; wide?: boolean }> = ({ withAudio, frame, captions = true, wide = false }) => {
   const cur = useCurrentFrame();
   const g = frame ?? cur;
-  const cam = camAt(g);
+  const cam = wide ? { pos: [-2.2, 1.05, -0.1] as [number, number, number], target: [0.4, 0.7, 0.0] as [number, number, number], fov: 40, shot: "wide" } : camAt(g);
   const h = handAt(g);
   const nSt = stateAt("castNiko", g), mSt = stateAt("castMira", g);
   const dog = dogAt(g);
@@ -122,8 +123,8 @@ export const GrilledCheeseHotDog: React.FC<{ withAudio: boolean; frame?: number;
         <group position={gm}><FallingShreds g={g} fall={fall} on={shredOn} /></group>
         {steamAt(g).map((s, i) => <Steam key={i} g={g} at={s.at} k={s.k} seed={`st${i}`} />)}
         <Character id="castNiko" state={nSt} cameraPos={cam.pos} scale={SCALE.castNiko} mouthLevel={mouth} mouthSeed={g}
-          reach={{ R: { a: h.W, b: h.W, u: 0, pole: h.pole } }} hideHands={{ R: true }} smoothArms />
-        <Character id="castMira" state={mSt} cameraPos={cam.pos} scale={SCALE.castMira} mouthLevel={0} mouthSeed={g} />
+          reach={{ R: { a: h.W, b: h.W, u: 0, pole: h.pole } }} hideHands={{ R: true }} smoothArms feet={feetAt("castNiko", g)} t={g} />
+        <Character id="castMira" state={mSt} cameraPos={cam.pos} scale={SCALE.castMira} mouthLevel={0} mouthSeed={g} smoothArms feet={feetAt("castMira", g)} t={g} />
         <Hand h={h} />
       </Stage>
       {frame === undefined ? <StepChip g={g} /> : null}

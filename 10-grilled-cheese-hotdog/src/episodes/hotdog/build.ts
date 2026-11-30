@@ -7,6 +7,7 @@ import { sampleCamera, type CameraState } from "../../lib/anim";
 import { sampleCharacter, type CharState } from "../../lib/rig";
 import type { CameraKey, CharKey, CharacterTrack, Vec3 } from "../../lib/types";
 import { armSpheres, bodyBoxes, depthOBB, envBoxes, type OBB } from "./collide";
+import { plantFeet, type Feet } from "./gait";
 import {
   armWorld, buildHand, BOWL, BT, BUN0, BUTTER0, clampReach, DOG0, DOG_GRIDDLE, DOG, ev, FPS, FRAMES, FRY, GRATE_WIN, GRATER0,
   GRATER, GRATER_X, GRIDDLE, GT, heldPose, KNIFE_REST, PINCH_UP, BUTTER_PINCH, SPAT_FLAT, spatDir, MIRA_FACE, MIRA_POS, NIKO_FACE, NIKO_POS, nikoKeys, SAND, SCALE, SPAT, STEP, T, TOP,
@@ -75,12 +76,33 @@ const merge = (ks: CharKey[]) => {
   return out;
 };
 export const TRACKS: CharacterTrack[] = [
-  { id: "castNiko", keys: merge(nikoK) },
-  { id: "castMira", keys: merge(miraK) },
+  { id: "castNiko", keys: merge(nikoK), plantedFeet: true },
+  { id: "castMira", keys: merge(miraK), plantedFeet: true },
 ];
-const STATES: Record<string, CharState[]> = Object.fromEntries(
+const RAW_STATES: Record<string, CharState[]> = Object.fromEntries(
   TRACKS.map((t) => [t.id, Array.from({ length: FRAMES }, (_, g) => sampleCharacter(t, g, FPS, "hotdog"))]),
 );
+/** v2: the torso turns a little toward where the working hand is (people lead with the body, not just the arm) */
+const RAW_HAND = buildHand(nikoKeys(), -1);
+{
+  const tw = RAW_HAND.map((h, g) => {
+    const st = RAW_STATES.castNiko[g];
+    const a = Math.atan2(h.W[0] - st.pos[0], h.W[2] - st.pos[2]) - st.face;
+    return Math.max(-0.1, Math.min(0.1, 0.18 * a));
+  });
+  const S = 9, R = S * 3;
+  RAW_STATES.castNiko = RAW_STATES.castNiko.map((st, g) => {
+    let acc = 0, ws = 0;
+    for (let i = -R; i <= R; i++) { const w = Math.exp(-(i * i) / (2 * S * S)); acc += tw[Math.min(FRAMES - 1, Math.max(0, g + i))] * w; ws += w; }
+    return { ...st, pose: { ...st.pose, twist: st.pose.twist + acc / ws } };
+  });
+}
+const GAIT = {
+  castNiko: plantFeet(RAW_STATES.castNiko, SCALE.castNiko, FPS, 0.4),
+  castMira: plantFeet(RAW_STATES.castMira, SCALE.castMira, FPS, 2.6),
+};
+const STATES: Record<string, CharState[]> = { castNiko: GAIT.castNiko.states, castMira: GAIT.castMira.states };
+export const feetAt = (id: "castNiko" | "castMira", g: number): Feet => GAIT[id].feet[Math.min(FRAMES - 1, Math.max(0, Math.round(g)))];
 export const stateAt = (id: "castNiko" | "castMira", g: number) => STATES[id][Math.min(FRAMES - 1, Math.max(0, Math.round(g)))];
 
 /* ---------------- camera: one continuous eased path, Gaussian-smoothed (19b) ---------------- */
@@ -204,7 +226,7 @@ const solve = (frames: HandFrame[]): SolvedHand[] => {
     return { ...h, W: a.W, ratio: c.ratio, S: a.S, E: a.E, pole: a.pole, swivel: use };
   });
 };
-export const NIKO_HAND = solve(buildHand(nikoKeys(), -1));
+export const NIKO_HAND = solve(RAW_HAND);
 export const handAt = (g: number) => NIKO_HAND[Math.min(FRAMES - 1, Math.max(0, Math.round(g)))];
 
 /* ---------------- props ---------------- */

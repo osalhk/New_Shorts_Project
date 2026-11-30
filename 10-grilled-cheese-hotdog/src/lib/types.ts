@@ -105,6 +105,8 @@ export type CharacterTrack = {
   id: CharacterId;
   /** ground height the character stands on (e.g. platform top) */
   ground?: number;
+  /** 10 v2: legs are solved to planted feet (gait.ts) — skip the walk-cycle hip swing */
+  plantedFeet?: boolean;
   keys: CharKey[];
 };
 
