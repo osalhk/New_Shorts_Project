@@ -289,7 +289,7 @@ const knifeKey = (f: number, edgeAt: Vec3, tilt = 0.18, pose: PoseId = "grip"): 
   return { f, W: wristForGrip(gripAt, h.F, h.B, "fist"), F: h.F, B: h.B, pose };
 };
 /** spatula: same fist grip, blade pointing left (−x) toward the griddle; tilt dips the blade */
-export const SPAT = { handle: 0.16, neck: 0.13, blade: [0.11, 0.004, 0.09] as Vec3 };
+export const SPAT = { handle: 0.16, neck: 0.16, blade: [0.11, 0.004, 0.09] as Vec3 };
 export const spatDir = (tilt: number): Vec3 => [-0.95, -tilt, 0.3];
 /** shaft tilt (rad) at which the pitched blade lies flat */
 export const SPAT_FLAT = 0.45;
@@ -389,7 +389,7 @@ export const nikoKeys = (): HandKey[] => {
   K.push(spatKey(T.spatGrab - 6, add3(rest, [0, 0.05, 0]), SPAT_FLAT, "open"), spatKey(T.spatGrab, rest), spatKey(T.spatGrab + 4, rest));
   K.push(spatKey(T.spatGrab + 14, ready), spatKey(T.scoop2 - 16, ready));
   // turn it over: slide under, lift + flip, golden side up
-  K.push(spatKey(T.scoop2 - 6, [FRY[0] + 0.12, GT + 0.003, FRY[2]], SPAT_FLAT - 0.06), spatKey(T.scoop2, [FRY[0], GT + 0.003, FRY[2]], SPAT_FLAT - 0.06));
+  K.push(spatKey(T.scoop2 - 6, [FRY[0] + 0.12, GT + 0.003, FRY[2]], SPAT_FLAT - 0.06), spatKey(T.scoop2, [FRY[0] + 0.03, GT + 0.003, FRY[2]], SPAT_FLAT - 0.06));
   K.push(spatKey(T.scoop2 + 4, [FRY[0] + 0.03, GT + 0.1, FRY[2]], SPAT_FLAT - 0.45), spatKey(T.land2 + 4, [FRY[0] + 0.2, GT + 0.05, FRY[2] + 0.03]));
   K.push(spatKey(T.spatDown - 8, add3(rest, [0, 0.05, 0])), spatKey(T.spatDown, rest), spatKey(T.spatDown + 4, add3(rest, [0, 0.03, 0]), SPAT_FLAT, "open"));
   K.push(spatKey(T.spatDown + 9, add3(rest, [0, 0.12, 0]), SPAT_FLAT, "open"));

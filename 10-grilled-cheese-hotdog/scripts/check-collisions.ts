@@ -46,7 +46,9 @@ const graterSph = (p: Pose): Sph[] => {
 const sandOBB = (p: Pose, g = 1e9): OBB => {
   const h = g < T.dogPlace ? BUN.h : SAND.h;
   const off = new THREE.Vector3(0, (h - SAND.h) / 2, 0).applyQuaternion(p.q);
-  return { name: "sandwich", c: v3(p.p).add(off), q: p.q, h: v3([SAND.len / 2, h / 2, BUN.w / 2]), rr: 0.02 };
+  // once frying, the crust's lace edge sticks out ~2 cm past the bun (Food.tsx lace.rim)
+  const lace = g >= T.land1 ? 0.022 : 0;
+  return { name: "sandwich", c: v3(p.p).add(off), q: p.q, h: v3([SAND.len / 2 + lace, h / 2, BUN.w / 2 + lace]), rr: 0.02 };
 };
 
 export const hitsAt = (g: number): Hit[] => {

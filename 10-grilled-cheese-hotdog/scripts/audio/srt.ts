@@ -10,7 +10,7 @@ const ts = (s: number) => {
   const p = (n: number, w = 2) => String(n).padStart(w, "0");
   return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`;
 };
-const NAME: Record<string, string> = { niko: "NIKO: ", mira: "MIRA: ", narrator: "" };
+const NAME: Record<string, string> = { mira: "MIRA: ", narrator: "" };
 const out = (TL.pages as { text: string; speaker: string; start: number; end: number }[])
   .map((pg, i) => `${i + 1}\n${ts(pg.start)} --> ${ts(pg.end)}\n${NAME[pg.speaker] ?? ""}${pg.text}\n`)
   .join("\n");

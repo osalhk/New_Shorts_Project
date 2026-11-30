@@ -94,7 +94,16 @@ export const Sandwich: React.FC<{ dog: boolean; sear: number; c1: number; c2: nu
   const cut = bitten ? 0.05 : 0;
   const len = BUN.len - cut;
   const golden = mix("#f6d36b", "#d9892b", crust);
-  const lace = useMemo(() => { const r = seeded("lace"); return Array.from({ length: 26 }).map(() => [(r() - 0.5) * BUN.len, (r() - 0.5) * BUN.w, 0.004 + r() * 0.008] as Vec3); }, []);
+  // crispy cheese crust: overlapping melted lumps over the top + a frilly lace edge (frico) round the rim
+  const lace = useMemo(() => {
+    const r = seeded("lace");
+    const top = Array.from({ length: 44 }).map(() => ({ x: (r() - 0.5) * (BUN.len + 0.005), z: (r() - 0.5) * (BUN.w + 0.01), rad: 0.012 + r() * 0.012, t: r() }));
+    const rim = Array.from({ length: 30 }).map((_, i) => {
+      const a = (i / 30) * Math.PI * 2 + r() * 0.15;
+      return { x: Math.cos(a) * (BUN.len / 2 + 0.006), z: Math.sin(a) * (BUN.w / 2 + 0.01), rad: 0.009 + r() * 0.01, t: r() };
+    });
+    return { top, rim };
+  }, []);
   return (
     <group scale={[1, sq, 1]}>
       <group position={[-cut / 2, 0, 0]}>
@@ -135,14 +144,19 @@ export const Sandwich: React.FC<{ dog: boolean; sear: number; c1: number; c2: nu
       <group position={[-cut / 2, y0 + SAND.h - 0.02, 0]}>
         {crust >= 0.02 ? (
           <>
-            <RoundedBox args={[len + 0.01, 0.016, BUN.w + 0.012]} radius={0.007} smoothness={3} position={[0, 0.01, 0]} castShadow>
-              <meshPhysicalMaterial color={golden} roughness={0.5} clearcoat={0.5} clearcoatRoughness={0.35} />
+            <RoundedBox args={[len + 0.006, 0.012, BUN.w + 0.01]} radius={0.005} smoothness={3} position={[0, 0.008, 0]} castShadow>
+              <meshPhysicalMaterial color={golden} roughness={0.45} clearcoat={0.5} clearcoatRoughness={0.35} />
             </RoundedBox>
-            {/* lacy bubbles on the crust */}
-            {lace.map((p, i) => (
-              <mesh key={i} position={[p[0], 0.017, p[1]]} scale={[1.6, 0.35, 1.2]}>
-                <sphereGeometry args={[p[2] * 0.8, 8, 6]} />
-                <meshStandardMaterial color={mix(golden, "#b8651e", 0.25 + (i % 3) * 0.12)} roughness={0.5} />
+            {lace.top.map((b, i) => (
+              <mesh key={i} position={[Math.max(-len / 2, Math.min(len / 2, b.x)), 0.013, b.z]} scale={[1.5, 0.42, 1.2]} castShadow>
+                <sphereGeometry args={[b.rad, 12, 8]} />
+                <meshPhysicalMaterial color={mix(golden, b.t > 0.6 ? "#a9561b" : "#f2c25a", 0.15 + 0.3 * b.t * crust)} roughness={0.42} clearcoat={0.45} clearcoatRoughness={0.3} />
+              </mesh>
+            ))}
+            {lace.rim.map((b, i) => (
+              <mesh key={`r${i}`} position={[Math.max(-len / 2 - 0.006, Math.min(len / 2 + 0.006, b.x)), 0.006, b.z]} scale={[1.4, 0.3, 1.4]}>
+                <sphereGeometry args={[b.rad, 10, 6]} />
+                <meshStandardMaterial color={mix(golden, "#9a4a16", 0.35 + 0.35 * b.t * crust)} roughness={0.5} />
               </mesh>
             ))}
           </>

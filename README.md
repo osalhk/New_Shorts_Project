@@ -18,7 +18,7 @@ Start with `CLAUDE.md` (structure + rules), `LEARNINGS.md` (what we've learned),
 | 07 | [07-infinite-chocolate](07-infinite-chocolate/) | The infinite chocolate bar: a free square every swap, until the bar runs out (reference re-creation) | Final v1 shipped, 31.6 s (Chris + Rafi reactions) | `Chocolate` |
 | 08 | [08-onion-tears](08-onion-tears/) | Why onions make you cry: Niko interrogates an onion (60 s cartoon-explainer ep re-cut to 34 s, rebuilt) | Final v1 shipped, 34.3 s (Liam/Sarah/Callum, fair-skin cast) | `Onion` |
 | 09 | [09-chocolate](09-chocolate/) | Win the last chocolate bar with 3 rock-paper-scissors psychology tricks (reference re-creation) | Final v1 shipped, 40.7 s (Callum + Liam/Sarah), 0-collision gate | `RPS` |
-| 10 | [10-grilled-cheese-hotdog](10-grilled-cheese-hotdog/) | The crispy grilled-cheese hot dog hack: flip it cheese side down (reference re-creation) | Audio mix — awaiting approval (Liam + Sarah reaction) | `Hotdog` (next) |
+| 10 | [10-grilled-cheese-hotdog](10-grilled-cheese-hotdog/) | The crispy grilled-cheese hot dog hack: flip it cheese side down (reference re-creation) | Final v1 shipped, 37.3 s (Liam + Sarah reactions), 0-collision gate | `Hotdog` |
 
 ## Quick start (any short)
 

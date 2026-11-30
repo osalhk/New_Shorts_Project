@@ -126,7 +126,7 @@ export const GrilledCheeseHotDog: React.FC<{ withAudio: boolean; frame?: number;
         <Character id="castMira" state={mSt} cameraPos={cam.pos} scale={SCALE.castMira} mouthLevel={0} mouthSeed={g} />
         <Hand h={h} />
       </Stage>
-      <StepChip g={g} />
+      {frame === undefined ? <StepChip g={g} /> : null}
       {captions && frame === undefined ? <Captions g={g} /> : null}
       {withAudio ? <Audio src={staticFile("hotdog/mix.wav")} /> : null}
     </AbsoluteFill>

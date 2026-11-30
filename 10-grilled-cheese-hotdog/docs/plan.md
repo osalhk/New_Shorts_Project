@@ -66,4 +66,4 @@
   comments within the first hour (early engagement drives Shorts reach).
 
 ## Milestones (approval at each)
-1. Audio mix ← **now** (`out/hotdog-audio-mix.mp3`)  2. Blocking preview (half-res)  3. Polish  4. Final 1080×1920 + `.srt` + cover
+1. Audio mix ✓  2. Blocking preview ✓  3. Polish ✓  4. Final 1080×1920 + `.srt` + cover ✓ (shipped 2026-11-30)
